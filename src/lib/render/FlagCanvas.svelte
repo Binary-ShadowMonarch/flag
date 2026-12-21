@@ -2,21 +2,20 @@
 	import { Canvas } from '@threlte/core';
 	import { NoToneMapping, SRGBColorSpace } from 'three';
 	import type { Flag } from '../flags/types';
+	import type { FlagPlayer } from '../player/player.svelte';
 	import Scene from './Scene.svelte';
 	import type { ThemeOverrides } from './colors';
 
 	let {
 		flag,
-		stepIndex = 0,
-		progress = 1,
+		player,
 		showLabels = true,
 		showGuides = true,
 		autoZoom = false,
 		theme
 	}: {
 		flag: Flag;
-		stepIndex?: number;
-		progress?: number;
+		player: FlagPlayer;
 		showLabels?: boolean;
 		showGuides?: boolean;
 		autoZoom?: boolean;
@@ -33,7 +32,7 @@
 		shadows={false}
 	>
 		{#key flag.id}
-			<Scene {flag} {stepIndex} {progress} {showLabels} {showGuides} {autoZoom} {theme} />
+			<Scene {flag} {player} {showLabels} {showGuides} {autoZoom} {theme} />
 		{/key}
 	</Canvas>
 </div>

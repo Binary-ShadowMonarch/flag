@@ -4,24 +4,24 @@
 	import type { Flag } from '../flags/types';
 	import type { Box } from '../geometry/primitives';
 	import { frame } from '../player/frame';
+	import type { FlagPlayer } from '../player/player.svelte';
 	import FillPrimitive from './FillPrimitive.svelte';
 	import PointMarker from './PointMarker.svelte';
+	import PlayerTask from './PlayerTask.svelte';
 	import StrokePrimitive from './StrokePrimitive.svelte';
 	import CameraRig from './CameraRig.svelte';
 	import { resolveColors, type ThemeOverrides } from './colors';
 
 	let {
 		flag,
-		stepIndex,
-		progress,
+		player,
 		showLabels = true,
 		showGuides = true,
 		autoZoom = false,
 		theme
 	}: {
 		flag: Flag;
-		stepIndex: number;
-		progress: number;
+		player: FlagPlayer;
 		showLabels?: boolean;
 		showGuides?: boolean;
 		autoZoom?: boolean;
@@ -34,6 +34,8 @@
 
 	let pixelToWorld = $state(0.002);
 
+	const stepIndex = $derived(player.stepIndex);
+	const progress = $derived(player.progress);
 	const currentStep = $derived(flag.steps[stepIndex]);
 	const viewBox = $derived<Box>(autoZoom && currentStep?.focus ? currentStep.focus : flag.bounds);
 
@@ -62,6 +64,7 @@
 </script>
 
 <CameraRig box={viewBox} bind:pixelToWorld />
+<PlayerTask {player} />
 
 {#each display as item (item.id)}
 	{#if item.shape.kind === 'fill'}
