@@ -1,0 +1,12 @@
+{
+	"$schema": "https://opencode.ai/config.json",
+	"plugin": ["@sveltejs/opencode"],
+	"mcp": {
+		"servers": {
+			"svelte": {
+				"type": "remote",
+				"url": "https://mcp.svelte.dev/mcp"
+			}
+		}
+	}
+}
