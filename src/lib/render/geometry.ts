@@ -1,0 +1,42 @@
+import { partialPolyline, sampleArc, sampleCircle, type Vec2 } from '../geometry/primitives';
+import type { Shape } from '../flags/types';
+
+export type StrokeShape = Extract<Shape, { kind: 'segment' | 'arc' | 'circle' }>;
+
+export const STROKE_Z = 0.04;
+export const POINT_Z = 0.05;
+export const LABEL_Z = 0.06;
+
+export const STROKE_ORDER = 40;
+export const POINT_ORDER = 50;
+export const LABEL_ORDER = 60;
+
+export const strokePolyline = (shape: StrokeShape, progress: number): Vec2[] => {
+	let points: Vec2[];
+	if (shape.kind === 'segment') {
+		points = [shape.a, shape.b];
+	} else if (shape.kind === 'arc') {
+		points = sampleArc(shape.c, shape.r, shape.from, shape.to);
+	} else {
+		points = sampleCircle(shape.c, shape.r);
+	}
+	if (progress >= 1) return points;
+	return partialPolyline(points, progress);
+};
+
+export const flattenPoints = (points: Vec2[]): number[] => {
+	const flat: number[] = [];
+	for (const p of points) flat.push(p.x, p.y, 0);
+	return flat;
+};
+
+export const fillLayer = (color: string): { renderOrder: number; z: number } => {
+	if (color === 'blue') return { renderOrder: 10, z: 0.01 };
+	if (color === 'white') return { renderOrder: 30, z: 0.03 };
+	return { renderOrder: 20, z: 0.02 };
+};
+
+export const pointRadius = (pixelToWorld: number): number => 4.6 * pixelToWorld;
+
+export const LABEL_PIXELS = 14;
+export const LABEL_FONT_PX = 13;

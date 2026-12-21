@@ -209,6 +209,34 @@ export const offsetPolygon = (points: Vec2[], distance: number): Vec2[] => {
 	});
 };
 
+export type PathCommand =
+	| { op: 'M'; p: Vec2 }
+	| { op: 'L'; p: Vec2 }
+	| { op: 'A'; c: Vec2; r: number; from: number; to: number }
+	| { op: 'Z' };
+
+/** Convert a path made of move/line/arc/close commands into a flat polygon. */
+export const samplePath = (path: PathCommand[]): Vec2[] => {
+	const points: Vec2[] = [];
+	const pushPoint = (p: Vec2) => {
+		const last = points[points.length - 1];
+		if (!last || distance(last, p) > 1e-7) points.push({ ...p });
+	};
+	for (const cmd of path) {
+		if (cmd.op === 'M' || cmd.op === 'L') {
+			pushPoint(cmd.p);
+		} else if (cmd.op === 'A') {
+			const arcPoints = sampleArc(cmd.c, cmd.r, cmd.from, cmd.to);
+			for (const p of arcPoints) pushPoint(p);
+		}
+	}
+	// Drop a duplicated closing point; fills close automatically.
+	if (points.length > 1 && distance(points[0], points[points.length - 1]) < 1e-7) {
+		points.pop();
+	}
+	return points;
+};
+
 export type Box = { minX: number; minY: number; maxX: number; maxY: number };
 
 export const boundsOfPoints = (points: Vec2[]): Box => {

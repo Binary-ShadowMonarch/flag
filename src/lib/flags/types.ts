@@ -1,16 +1,10 @@
-import type { Box, Vec2 } from '../geometry/primitives';
+import type { Box, PathCommand, Vec2 } from '../geometry/primitives';
 
-export type { Box, Vec2 };
+export type { Box, PathCommand, Vec2 };
 
 export type ColorToken = 'crimson' | 'blue' | 'white' | 'ink' | 'paper' | 'accent' | 'dim' | 'tint';
 
 export type LabelDir = 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w' | 'nw';
-
-export type PathCommand =
-	| { op: 'M'; p: Vec2 }
-	| { op: 'L'; p: Vec2 }
-	| { op: 'A'; c: Vec2; r: number; from: number; to: number }
-	| { op: 'Z' };
 
 export type Shape =
 	| { kind: 'segment'; a: Vec2; b: Vec2 }
