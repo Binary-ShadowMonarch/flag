@@ -2,7 +2,7 @@
 
 An interactive visualizer that builds national flags from the clauses and schedules of their primary legal or regulatory sources. Every point, arc, circle, polygon and fill is computed from the written definitions with no traced artwork. Each clause draws itself on a drafting-table canvas, explains its construction, and can be scrubbed, stepped, replayed or exported.
 
-Currently included: the flag of Nepal (24 clauses of Schedule-1 of the Constitution of Nepal) and the flag of Japan (Act No. 127 of 1999). `/` is the gallery; each flag lives at `/flags/<id>`.
+Currently included: Nepal (24 clauses of Schedule-1 of the Constitution of Nepal), Japan (Act No. 127 of 1999), Bangladesh (Flag Rules, 1972), Türkiye (Flag Law No. 2893 and Regulation 85/9034) and Pakistan (Constituent Assembly Resolution of 11 August 1947). `/` is the gallery; each flag lives at `/flags/<id>`.
 
 Built with SvelteKit, Svelte 5 runes, TypeScript, Three.js and [Threlte](https://threlte.xyz), and deployed as a static site with `adapter-static`. There is no backend, database, authentication or CMS.
 
@@ -64,6 +64,9 @@ src/lib/
   flags/          Flag/Step/Primitive types, lazy registry and one folder per flag
     nepal/        computed construction, 24-step script, palette, gallery preview
     japan/        computed construction, 6-step script, palette, gallery preview
+    bangladesh/   computed construction, 6-step script, palette, gallery preview
+    turkey/       computed construction, 7-step script, palette, gallery preview
+    pakistan/     computed construction, 7-step script, palette, gallery preview
   player/         renderer-agnostic FlagPlayer state, pure frame() display list,
                   timeline helpers, URL step parsing
   render/         Threlte scene (camera, strokes, fills, point markers, dimensions,
@@ -73,7 +76,7 @@ src/lib/
                   transport, dialogs, themes, strings
 src/routes/       prerendered gallery (/) and /flags/[id] pages, global reset
 scripts/          check-budgets.ts (CI bundle/font/decoder budgets)
-static/           reference-flag.svg, reference-japan.svg, subset Noto Sans fonts
+static/           reference SVG fixtures for each flag, subset Noto Sans fonts
 docs/             phase plans and docs/flag-authoring.md
 ```
 
@@ -107,7 +110,7 @@ Everything is static. The site only fetches its own assets and uses `localStorag
 
 ## Project checks
 
-- Unit and integration tests cover geometry, golden values for both flags, border ratio, step scripts, frame purity, fake-clock player timing, timeline scrubbing, URL parsing, accent derivation and contrast, SVG/reference comparison, dimensions/ghost export, camera fitting, preview/favicon helpers, export helpers and WebGL detection.
+- Unit and integration tests cover geometry, golden values for every flag, border ratio, step scripts, frame purity, fake-clock player timing, timeline scrubbing, URL parsing, accent derivation and contrast, SVG/reference comparison, dimensions/ghost export, camera fitting, preview/favicon helpers, export helpers and WebGL detection.
 - Architecture tests enforce the rendering boundary and keep flag-specific names out of generic code; a contract test runs over every registered flag and its gallery preview.
 - `pnpm check:budgets` enforces gzipped JS budgets (gallery ≤ 90 KB, flag route ≤ 320 KB, lazy chunks ≤ 30 KB), fonts under 100 KB total, and no Draco/Basis/WebAssembly decoder assets in the build. CI runs it after `pnpm build`.
 - The self-hosted Noto Sans fonts are subset to Latin, punctuation and the symbols used by the interface (about 19 KB each).

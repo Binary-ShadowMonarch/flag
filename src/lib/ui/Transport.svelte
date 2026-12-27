@@ -92,7 +92,7 @@
 	<div class="scrubber">
 		<div class="progress-track" aria-hidden="true">
 			<div class="segments">
-				{#each timeline.phases as phase, index (phase.phase)}
+				{#each timeline.phases as phase, index (`${phase.phase}-${phase.startIndex}`)}
 					<span
 						class="segment"
 						style:flex-grow={phase.durationMs}

@@ -75,6 +75,17 @@ const contractChecks = (flag: Flag): void => {
 		}
 	}
 
+	// Phases must be contiguous so the timeline and progress bar group them cleanly.
+	const seenPhases = new Set<string>();
+	let previousPhase = '';
+	for (const step of flag.steps) {
+		if (step.phase !== previousPhase) {
+			expect(seenPhases.has(step.phase)).toBe(false);
+			seenPhases.add(step.phase);
+			previousPhase = step.phase;
+		}
+	}
+
 	expect(flag.steps.some((step) => step.id === flag.finalizeStepId)).toBe(true);
 
 	const finalDisplay = frame(flag, flag.steps.length - 1, 1);

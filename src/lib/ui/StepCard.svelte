@@ -18,13 +18,12 @@
 	type TabId = 'explain' | 'official' | 'maths';
 	const tabs: TabId[] = ['explain', 'official', 'maths'];
 	let activeTab = $state<TabId>('explain');
-	const tabElements: Partial<Record<TabId, HTMLButtonElement>> = {};
 
 	const tabLabel = (tab: TabId) => strings.stepCard.tabs[tab];
 
 	const selectTab = (tab: TabId, focus = false) => {
 		activeTab = tab;
-		if (focus) tabElements[tab]?.focus();
+		if (focus) document.getElementById(`step-tab-${tab}`)?.focus();
 	};
 
 	const onTabKeydown = (event: KeyboardEvent, current: TabId) => {
@@ -96,7 +95,6 @@
 				tabindex={activeTab === tab ? 0 : -1}
 				onclick={() => selectTab(tab)}
 				onkeydown={(event) => onTabKeydown(event, tab)}
-				bind:this={tabElements[tab]}
 			>
 				{tabLabel(tab)}
 				{#if tab === 'maths' && maths.length > 0}
