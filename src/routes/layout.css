@@ -102,6 +102,24 @@ a {
 	outline-offset: 2px;
 }
 
+.skip-link {
+	position: fixed;
+	top: 8px;
+	left: 8px;
+	z-index: 1000;
+	padding: 10px 14px;
+	border-radius: 10px;
+	background: var(--accent);
+	color: var(--accent-contrast);
+	font-weight: 600;
+	transform: translateY(-160%);
+	transition: transform 140ms ease;
+}
+
+.skip-link:focus {
+	transform: translateY(0);
+}
+
 @media (prefers-reduced-motion: reduce) {
 	::view-transition-group(*),
 	::view-transition-old(*),

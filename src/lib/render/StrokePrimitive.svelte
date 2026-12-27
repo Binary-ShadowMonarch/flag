@@ -2,7 +2,7 @@
 	import { untrack } from 'svelte';
 	import { fromStore } from 'svelte/store';
 	import { useThrelte } from '@threlte/core';
-	import { Text } from '@threlte/extras';
+	import Text from '@threlte/extras/text';
 	import { Line2 } from 'three/addons/lines/Line2.js';
 	import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 	import { LineMaterial } from 'three/addons/lines/LineMaterial.js';

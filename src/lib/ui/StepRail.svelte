@@ -60,10 +60,10 @@
 	<div class="rail-scroll">
 		{#each groups as group (group.phase + group.first)}
 			<section class="group" aria-label={phaseLabel(flag.phases, group.phase)}>
-				<h3 class="group-title">
+				<h2 class="group-title">
 					<span>{phaseLabel(flag.phases, group.phase)}</span>
 					<span class="range">{strings.rail.groupRange(group.first, group.last)}</span>
-				</h3>
+				</h2>
 				<ul class="items">
 					{#each group.items as { index, step } (step.id)}
 						<li>

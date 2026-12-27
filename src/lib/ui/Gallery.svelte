@@ -7,13 +7,25 @@
 	import FlagPreview from './FlagPreview.svelte';
 	import Icon from './Icon.svelte';
 	import { previewFaviconHref } from '../render/preview';
+	import { openCommandPalette } from './palette';
 	import { strings } from './strings';
-	import { accentStyle, themeCanvas, themeStyle, themeTokens, type ThemeName } from './theme';
+	import {
+		TINT_LEVELS,
+		TINT_STORAGE_KEY,
+		accentStyle,
+		themeCanvas,
+		themeStyle,
+		themeTokens,
+		type ThemeName,
+		type TintLevel
+	} from './theme';
 
 	let { entries }: { entries: FlagIndexEntry[] } = $props();
 
 	const themeStorageKey = 'flag-visualizer-theme';
 	let themeName = $state<ThemeName>('light');
+	let tintLevel = $state<TintLevel>('standard');
+	const tintFactor = $derived(TINT_LEVELS[tintLevel]);
 	let completed = $state<string[]>([]);
 	let mounted = $state(false);
 
@@ -26,6 +38,10 @@
 				themeName = saved;
 			} else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
 				themeName = 'dark';
+			}
+			const savedTint = window.localStorage.getItem(TINT_STORAGE_KEY);
+			if (savedTint === 'subtle' || savedTint === 'standard' || savedTint === 'strong') {
+				tintLevel = savedTint;
 			}
 		} catch {
 			// Storage can be unavailable in private or embedded contexts.
@@ -142,21 +158,34 @@
 	{/if}
 </svelte:head>
 
-<main class="gallery-page" style={themeStyle(themeName)}>
+<main id="main-content" class="gallery-page" style={themeStyle(themeName, undefined, tintFactor)}>
 	<header class="gallery-head">
 		<div class="titles">
 			<h1>{strings.gallery.title}</h1>
 			<p class="lead">{strings.gallery.subtitle}</p>
 		</div>
-		<button
-			type="button"
-			class="theme-button"
-			aria-label={themeName === 'dark' ? strings.header.toLight : strings.header.toDark}
-			title={themeName === 'dark' ? strings.header.toLight : strings.header.toDark}
-			onclick={toggleTheme}
-		>
-			<Icon name={themeName === 'dark' ? 'light' : 'dark'} />
-		</button>
+		<div class="head-actions">
+			<button
+				type="button"
+				class="palette-button"
+				aria-label={strings.commandPalette.title}
+				title={`${strings.commandPalette.title} (${strings.commandPalette.openKey})`}
+				onclick={openCommandPalette}
+			>
+				<Icon name="search" size={18} />
+				<span>{strings.commandPalette.trigger}</span>
+				<kbd>{strings.commandPalette.openKey}</kbd>
+			</button>
+			<button
+				type="button"
+				class="theme-button"
+				aria-label={themeName === 'dark' ? strings.header.toLight : strings.header.toDark}
+				title={themeName === 'dark' ? strings.header.toLight : strings.header.toDark}
+				onclick={toggleTheme}
+			>
+				<Icon name={themeName === 'dark' ? 'light' : 'dark'} />
+			</button>
+		</div>
 	</header>
 
 	<div class="filters" role="search" aria-label={strings.gallery.searchLabel}>
@@ -204,8 +233,7 @@
 			<a
 				class="card"
 				href={`/flags/${entry.id}`}
-				aria-label={strings.gallery.openFlag(entry.title)}
-				style={accentStyle(themeName, entry)}
+				style={accentStyle(themeName, entry, tintFactor)}
 				onpointerenter={() => startHoverPreview(entry)}
 				onpointerleave={stopHoverPreview}
 				onfocus={() => startHoverPreview(entry)}
@@ -303,6 +331,41 @@
 		font-size: 0.95rem;
 		line-height: 1.55;
 		color: var(--ink-soft);
+	}
+
+	.head-actions {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		flex: none;
+	}
+
+	.palette-button {
+		display: inline-flex;
+		align-items: center;
+		gap: 7px;
+		min-height: 44px;
+		padding: 0 10px;
+		border: 1px solid var(--line-strong);
+		border-radius: 10px;
+		background: var(--surface);
+		color: var(--ink-soft);
+		font-size: 12.5px;
+		font-weight: 500;
+	}
+
+	.palette-button:hover {
+		background: var(--accent-soft);
+		color: var(--ink);
+	}
+
+	.palette-button kbd {
+		padding: 1px 5px;
+		border: 1px solid var(--line);
+		border-radius: 5px;
+		font-family: inherit;
+		font-size: 10px;
+		color: var(--dim);
 	}
 
 	.theme-button {
@@ -577,6 +640,17 @@
 	@media (max-width: 560px) {
 		.gallery-page {
 			padding: 18px 14px 30px;
+		}
+
+		.palette-button span,
+		.palette-button kbd {
+			display: none;
+		}
+
+		.palette-button {
+			width: 44px;
+			justify-content: center;
+			padding: 0;
 		}
 
 		.gallery-head {

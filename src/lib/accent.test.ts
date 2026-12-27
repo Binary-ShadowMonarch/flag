@@ -60,6 +60,8 @@ describe('accent tokens for every flag', () => {
 			expect(contrastRatio(tokens.accentContrast, tokens.accent)).toBeGreaterThanOrEqual(4.5);
 			expect(contrastRatio(tokens.accentRing, base.paper)).toBeGreaterThanOrEqual(3);
 			expect(contrastRatio(tokens.accentRing, base.surface)).toBeGreaterThanOrEqual(3);
+			const softOverPanelWash = mixHex(tokens.accent, tokens.panelWash, alphaOf(tokens.accentSoft));
+			expect(contrastRatio(tokens.accentInk, softOverPanelWash)).toBeGreaterThanOrEqual(4.5);
 
 			const alpha = alphaOf(tokens.accentSoft);
 			expect(alpha).toBeGreaterThanOrEqual(0.11);
@@ -101,6 +103,21 @@ describe('accent tokens for every flag', () => {
 		expect(loaded).toBeDefined();
 		const nepalTokens = deriveFlagAccent(loaded!, 'light');
 		expect(hexToOklch(nepalTokens.accent).c).toBeGreaterThan(0.08);
+	});
+});
+
+describe('tint intensity setting', () => {
+	it('scales soft alpha and panel washes while keeping contrast', () => {
+		const standard = deriveAccent('#DC143C', 'light', 1);
+		const subtle = deriveAccent('#DC143C', 'light', 0.5);
+		const strong = deriveAccent('#DC143C', 'light', 1.6);
+		expect(alphaOf(subtle.accentSoft)).toBeCloseTo(alphaOf(standard.accentSoft) * 0.5, 3);
+		expect(alphaOf(strong.accentSoft)).toBeCloseTo(alphaOf(standard.accentSoft) * 1.6, 3);
+		expect(subtle.panelWash).toBe(mixHex(subtle.source, BASE_THEMES.light.panel, 0.025));
+		expect(strong.panelWash).toBe(mixHex(strong.source, BASE_THEMES.light.panel, 0.08));
+		expect(contrastRatio(standard.accent, BASE_THEMES.light.paper)).toBe(
+			contrastRatio(strong.accent, BASE_THEMES.light.paper)
+		);
 	});
 });
 

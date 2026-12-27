@@ -4,6 +4,7 @@
 	import { listMeta, load } from '../flags/registry';
 	import Dialog from './Dialog.svelte';
 	import Icon from './Icon.svelte';
+	import { OPEN_PALETTE_EVENT } from './palette';
 	import { strings } from './strings';
 
 	type PaletteItem = {
@@ -101,8 +102,15 @@
 	};
 
 	onMount(() => {
+		const onOpen = () => {
+			if (!open) openPalette();
+		};
 		window.addEventListener('keydown', onKeydown);
-		return () => window.removeEventListener('keydown', onKeydown);
+		window.addEventListener(OPEN_PALETTE_EVENT, onOpen);
+		return () => {
+			window.removeEventListener('keydown', onKeydown);
+			window.removeEventListener(OPEN_PALETTE_EVENT, onOpen);
+		};
 	});
 
 	$effect(() => {
@@ -137,6 +145,7 @@
 				bind:this={inputEl}
 				type="search"
 				role="combobox"
+				aria-label={strings.commandPalette.title}
 				aria-expanded="true"
 				aria-controls="palette-results"
 				aria-activedescendant={filtered[activeIndex]
@@ -155,14 +164,13 @@
 		{/if}
 		<ul class="results" id="palette-results" role="listbox">
 			{#each filtered as item, index (item.id)}
-				<li
-					id={`palette-${item.id}`}
-					role="option"
-					aria-selected={index === activeIndex}
-					class={{ active: index === activeIndex }}
-				>
+				<li role="presentation">
 					<button
 						type="button"
+						id={`palette-${item.id}`}
+						role="option"
+						aria-selected={index === activeIndex}
+						class={{ active: index === activeIndex }}
 						onclick={() => choose(item)}
 						onpointerenter={() => (activeIndex = index)}
 					>
@@ -277,7 +285,7 @@
 		border-radius: 9px;
 	}
 
-	.results li.active {
+	.results button.active {
 		background: var(--accent-soft);
 	}
 

@@ -26,6 +26,9 @@ const NEAR_BLACK = '#1A1206';
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
+const clampTint = (value: number) =>
+	Number.isFinite(value) ? Math.min(1.6, Math.max(0, value)) : 1;
+
 const srgbToLinear = (byte: number) => {
 	const c = byte / 255;
 	return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
@@ -167,12 +170,32 @@ const adjustLightness = (hex: string, backgrounds: string[], minimum: number): s
  * flag colour. Unusable inputs (white, pale, dark or grey) fall back to the
  * theme's neutral ink so the returned tokens always meet their contrast rules.
  */
-export const deriveAccent = (hex: string, theme: ThemeName): AccentTokens => {
+export const deriveAccent = (hex: string, theme: ThemeName, tint = 1): AccentTokens => {
 	const base = BASE_THEMES[theme];
+	const strength = clampTint(tint);
 	const source = isUsableAccent(hex) ? normalizeHex(hex) : normalizeHex(base.ink);
 
 	const accent = adjustLightness(source, [base.paper], 3);
-	const accentInk = adjustLightness(source, [base.surface], 4.5);
+	const alpha = Number(((theme === 'dark' ? 0.14 : 0.12) * strength).toFixed(4));
+	const wash = 0.05 * strength;
+	const panelWash = mixHex(source, base.panel, wash);
+	const paperWash = mixHex(source, base.paper, wash);
+
+	// Soft tints sit on top of the theme and washed surfaces; accent text must
+	// stay legible there too.
+	const inkBackgrounds = [
+		base.surface,
+		base.paper,
+		base.panel,
+		paperWash,
+		panelWash,
+		mixHex(accent, base.surface, alpha),
+		mixHex(accent, base.paper, alpha),
+		mixHex(accent, base.panel, alpha),
+		mixHex(accent, paperWash, alpha),
+		mixHex(accent, panelWash, alpha)
+	];
+	const accentInk = adjustLightness(source, inkBackgrounds, 4.5);
 	const accentRing = adjustLightness(source, [base.paper, base.surface], 3);
 
 	const whiteContrast = contrastRatio('#FFFFFF', accent);
@@ -180,7 +203,6 @@ export const deriveAccent = (hex: string, theme: ThemeName): AccentTokens => {
 	const accentContrast = whiteContrast >= blackContrast ? '#FFFFFF' : NEAR_BLACK;
 
 	const rgb = parseHex(accent);
-	const alpha = theme === 'dark' ? 0.14 : 0.12;
 	const accentSoft = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${alpha})`;
 
 	return {
@@ -190,8 +212,8 @@ export const deriveAccent = (hex: string, theme: ThemeName): AccentTokens => {
 		accentContrast,
 		accentSoft,
 		accentRing,
-		panelWash: mixHex(source, base.panel, 0.05),
-		paperWash: mixHex(source, base.paper, 0.05)
+		panelWash,
+		paperWash
 	};
 };
 
@@ -199,15 +221,15 @@ export const deriveAccent = (hex: string, theme: ThemeName): AccentTokens => {
  * Choose the flag's primary colour, then its secondary, then the neutral ink.
  * Derivation runs separately for light and dark themes.
  */
-export const deriveFlagAccent = (flag: AccentSource, theme: ThemeName): AccentTokens => {
+export const deriveFlagAccent = (flag: AccentSource, theme: ThemeName, tint = 1): AccentTokens => {
 	const keys = [flag.brand.primary, flag.brand.secondary].filter(
 		(key): key is string => typeof key === 'string' && key.length > 0
 	);
 	for (const key of keys) {
 		const entry = flag.palette[key];
-		if (entry && isUsableAccent(entry.hex)) return deriveAccent(entry.hex, theme);
+		if (entry && isUsableAccent(entry.hex)) return deriveAccent(entry.hex, theme, tint);
 	}
-	return deriveAccent(BASE_THEMES[theme].ink, theme);
+	return deriveAccent(BASE_THEMES[theme].ink, theme, tint);
 };
 
 /** Unique palette colours in brand order, then the remaining palette entries. */

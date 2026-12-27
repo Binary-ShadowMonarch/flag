@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { svelteDevtools } from '@sveltejs/vite-devtools-svelte';
 import { defineConfig } from 'vitest/config';
 import { playwright } from '@vitest/browser-playwright';
@@ -5,6 +6,15 @@ import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 
 export default defineConfig({
+	resolve: {
+		alias: {
+			// Import only the Text component; the package barrel re-exports GLTF
+			// helpers that drag Draco and Basis decoder assets into the build.
+			'@threlte/extras/text': fileURLToPath(
+				new URL('./node_modules/@threlte/extras/dist/components/Text/Text.svelte', import.meta.url)
+			)
+		}
+	},
 	plugins: [
 		svelteDevtools(),
 		sveltekit({

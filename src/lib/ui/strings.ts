@@ -122,7 +122,8 @@ export const strings = {
 		empty: 'No matching flags or steps.',
 		loading: 'Loading steps…',
 		close: 'Close command palette',
-		openKey: 'Ctrl/Cmd + K'
+		openKey: 'Ctrl/Cmd + K',
+		trigger: 'Jump to'
 	},
 	settings: {
 		title: 'Settings',
@@ -146,6 +147,11 @@ export const strings = {
 		downloadSvgHint: 'Download the current step as SVG',
 		pngUnavailable: 'PNG export needs WebGL, which is unavailable',
 		theme: 'Appearance',
+		accentTint: 'Flag colour tint',
+		accentTintHint: 'Turn the coloured panel wash and highlights up or down',
+		tintSubtle: 'Subtle',
+		tintStandard: 'Standard',
+		tintStrong: 'Strong',
 		themeLight: 'Light',
 		themeDark: 'Dark',
 		about: 'About',

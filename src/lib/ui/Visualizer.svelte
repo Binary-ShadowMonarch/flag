@@ -26,8 +26,17 @@
 	import StepRail from './StepRail.svelte';
 	import Transport from './Transport.svelte';
 	import { markFlagCompleted } from '../progress';
+	import { openCommandPalette } from './palette';
 	import { strings } from './strings';
-	import { themeCanvas, themeStyle, themeTokens, type ThemeName } from './theme';
+	import {
+		TINT_LEVELS,
+		TINT_STORAGE_KEY,
+		themeCanvas,
+		themeStyle,
+		themeTokens,
+		type ThemeName,
+		type TintLevel
+	} from './theme';
 
 	let { flag }: { flag: Flag } = $props();
 
@@ -46,6 +55,8 @@
 	let zoom = $state(1);
 	let pan = $state({ x: 0, y: 0 });
 	let themeName = $state<ThemeName>('light');
+	let tintLevel = $state<TintLevel>('standard');
+	const tintFactor = $derived(TINT_LEVELS[tintLevel]);
 	let settingsOpen = $state(false);
 	let aboutOpen = $state(false);
 	let stepSheetOpen = $state(false);
@@ -61,8 +72,8 @@
 	let cardSwipe: { id: number; x: number; y: number } | null = null;
 
 	const currentStep = $derived(flag.steps[player.stepIndex] ?? flag.steps[0]);
-	const canvasTheme = $derived(themeCanvas(themeName, flag));
-	const metaThemeColor = $derived(themeTokens(themeName, flag)['--panel']);
+	const canvasTheme = $derived(themeCanvas(themeName, flag, tintFactor));
+	const metaThemeColor = $derived(themeTokens(themeName, flag, tintFactor)['--panel']);
 	const faviconHref = $derived(flagFaviconHref(flag));
 	const liveText = $derived(
 		currentStep
@@ -208,6 +219,15 @@
 			// Storage can be unavailable in private or embedded contexts.
 		}
 
+		try {
+			const savedTint = window.localStorage.getItem(TINT_STORAGE_KEY);
+			if (savedTint === 'subtle' || savedTint === 'standard' || savedTint === 'strong') {
+				tintLevel = savedTint;
+			}
+		} catch {
+			// Storage can be unavailable in private or embedded contexts.
+		}
+
 		const requested = stepIndexFromParam(page.url.searchParams.get('step'), flag.steps.length);
 		if (requested !== null) {
 			player.seek(requested, 1);
@@ -243,6 +263,7 @@
 		if (!browser || !mounted) return;
 		try {
 			window.localStorage.setItem(themeStorageKey, themeName);
+			window.localStorage.setItem(TINT_STORAGE_KEY, tintLevel);
 		} catch {
 			// Ignore unavailable storage.
 		}
@@ -267,7 +288,7 @@
 	<link rel="icon" type="image/svg+xml" href={faviconHref} />
 </svelte:head>
 
-<main class="app" style={themeStyle(themeName, flag)}>
+<main id="main-content" class="app" style={themeStyle(themeName, flag, tintFactor)}>
 	<header class="topbar">
 		<div class="palette-stripe" aria-hidden="true">
 			{#each Object.values(flag.palette) as entry (entry.name)}
@@ -398,6 +419,16 @@
 				<button
 					type="button"
 					class="tool"
+					aria-label={strings.commandPalette.title}
+					title={`${strings.commandPalette.title} (${strings.commandPalette.openKey})`}
+					onclick={openCommandPalette}
+				>
+					<Icon name="search" size={18} />
+				</button>
+				<span class="tool-divider" aria-hidden="true"></span>
+				<button
+					type="button"
+					class="tool"
 					aria-label={strings.stage.zoomIn}
 					title={strings.stage.zoomIn}
 					onclick={() => zoomBy(1.25)}
@@ -507,6 +538,7 @@
 			bind:showGuides
 			bind:autoZoom
 			bind:themeName
+			bind:tintLevel
 			canDownloadPng={canvasEl !== null}
 			onDownloadPng={downloadPng}
 			onDownloadSvg={downloadSvg}

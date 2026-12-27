@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { FlagPlayer, PlayerSpeed } from '../player/player.svelte';
 	import { PLAYER_SPEEDS } from '../player/player.svelte';
-	import type { ThemeName } from './theme';
+	import { TINT_LEVELS, type ThemeName, type TintLevel } from './theme';
 	import Icon from './Icon.svelte';
 	import { strings } from './strings';
 
@@ -11,6 +11,7 @@
 		showGuides = $bindable(true),
 		autoZoom = $bindable(false),
 		themeName = $bindable<ThemeName>('light'),
+		tintLevel = $bindable<TintLevel>('standard'),
 		canDownloadPng = false,
 		onDownloadPng,
 		onDownloadSvg,
@@ -21,6 +22,7 @@
 		showGuides?: boolean;
 		autoZoom?: boolean;
 		themeName?: ThemeName;
+		tintLevel?: TintLevel;
 		canDownloadPng?: boolean;
 		onDownloadPng: () => void;
 		onDownloadSvg: () => void;
@@ -133,6 +135,25 @@
 			</div>
 		</section>
 
+		<section class="group" aria-labelledby="tint-label">
+			<h3 id="tint-label">{strings.settings.accentTint}</h3>
+			<p class="group-hint">{strings.settings.accentTintHint}</p>
+			<div class="segmented" role="group" aria-labelledby="tint-label">
+				{#each Object.keys(TINT_LEVELS) as level (level)}
+					<button
+						type="button"
+						class={{ active: tintLevel === level }}
+						aria-pressed={tintLevel === level}
+						onclick={() => (tintLevel = level as TintLevel)}
+					>
+						{strings.settings[
+							`tint${level.charAt(0).toUpperCase()}${level.slice(1)}` as keyof typeof strings.settings
+						]}
+					</button>
+				{/each}
+			</div>
+		</section>
+
 		<button
 			type="button"
 			class="replay-button"
@@ -222,6 +243,13 @@
 
 	.group {
 		margin-top: 16px;
+	}
+
+	.group-hint {
+		margin: -3px 0 8px;
+		font-size: 12px;
+		line-height: 1.45;
+		color: var(--ink-soft);
 	}
 
 	h3 {

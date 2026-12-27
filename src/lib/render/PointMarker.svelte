@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { T } from '@threlte/core';
-	import { Text } from '@threlte/extras';
+	import Text from '@threlte/extras/text';
 	import type { DisplayItem } from '../player/types-public';
 	import type { RenderColors } from './colors';
 	import { labelColor, pointColor } from './colors';
