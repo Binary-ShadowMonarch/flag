@@ -7,8 +7,8 @@
 		| 'replay'
 		| 'settings'
 		| 'info'
-		| 'sun'
-		| 'moon'
+		| 'light'
+		| 'dark'
 		| 'close'
 		| 'list'
 		| 'chevron-down'
@@ -49,12 +49,12 @@
 		<circle cx="12" cy="12" r="9" />
 		<path d="M12 11v5" />
 		<circle cx="12" cy="7.7" r="0.9" fill="currentColor" stroke="none" />
-	{:else if name === 'sun'}
+	{:else if name === 'light'}
 		<circle cx="12" cy="12" r="4" />
 		<path
 			d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"
 		/>
-	{:else if name === 'moon'}
+	{:else if name === 'dark'}
 		<path d="M20.5 14.2A8.7 8.7 0 0 1 9.8 3.5a8.7 8.7 0 1 0 10.7 10.7Z" />
 	{:else if name === 'close'}
 		<path d="m6 6 12 12M18 6 6 18" />

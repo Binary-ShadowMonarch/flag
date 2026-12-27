@@ -26,16 +26,13 @@ export type SvgOptions = {
 	theme?: ThemeOverrides;
 };
 
-const fillOrder = (color: string): number => {
-	if (color === 'blue') return 10;
-	if (color === 'white') return 30;
-	return 20;
-};
+const FILL_BASE_ORDER = 10;
 
 const itemOrder = (item: DisplayItem): number => {
-	if (item.shape.kind === 'fill') return fillOrder(item.shape.color);
-	if (item.shape.kind === 'point') return 50;
-	return 40;
+	if (item.shape.kind === 'fill') return FILL_BASE_ORDER + (item.shape.layer ?? 20);
+	if (item.shape.kind === 'point') return 100;
+	if (item.shape.kind === 'dimension') return 90;
+	return 80;
 };
 
 const defaultBox = (flag: Flag): Box =>
@@ -62,8 +59,8 @@ const labelOffset = (dir: Extract<Shape, { kind: 'point' }>['labelDir']) => {
 
 /**
  * Generate a standalone SVG from the same pure display list the canvas paints.
- * Fills are layered border → body → white so the exported image matches the
- * on-screen result, and intermediate steps keep their guides, labels and tints.
+ * Fills are layered by their explicit layer order so the exported image matches
+ * the on-screen result, and intermediate steps keep guides, labels and tints.
  */
 export const renderFlagSvg = (
 	flag: Flag,
@@ -92,7 +89,9 @@ export const renderFlagSvg = (
 
 	let list = frame(flag, stepIndex, progress);
 	if (options.showGuides === false) {
-		list = list.filter((item) => item.role !== 'guide' && item.role !== 'outline');
+		list = list.filter(
+			(item) => item.role !== 'guide' && item.role !== 'outline' && item.shape.kind !== 'dimension'
+		);
 	}
 	const ordered = list
 		.map((item, index) => ({ item, index, order: itemOrder(item) }))
@@ -101,7 +100,7 @@ export const renderFlagSvg = (
 
 	const parts: string[] = [];
 	parts.push(
-		`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXml(flag.name)}">`
+		`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXml(flag.copy.title)}">`
 	);
 	if (options.background) {
 		parts.push(
@@ -145,6 +144,8 @@ export const renderFlagSvg = (
 			}
 			continue;
 		}
+
+		if (shape.kind === 'dimension') continue;
 
 		const strokeShape: StrokeShape = shape;
 		const points = strokePolyline(strokeShape, item.progress).map(coord);

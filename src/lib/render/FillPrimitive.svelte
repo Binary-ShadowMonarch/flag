@@ -61,7 +61,7 @@
 		const currentMesh = mesh;
 		const currentMaterial = material;
 		if (!currentMesh || !currentMaterial) return;
-		const layer = fillLayer(fillShape.color);
+		const layer = fillLayer(fillShape.layer);
 		currentMaterial.color.set(fillColor(fillShape.color, colors, item.tinted));
 		currentMaterial.opacity = item.opacity * item.progress;
 		currentMesh.renderOrder = layer.renderOrder;

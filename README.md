@@ -47,7 +47,7 @@ src/lib/
   render/     Threlte scene (camera, strokes, fills, point markers, tool indicator)
   export/     standalone SVG generator and browser download helpers
   ui/         Visualizer shell, rail, card, transport, dialogs, themes, strings
-src/routes/   prerendered +page.svelte, global reset, self-hosted font faces
+src/routes/   prerendered /flags/[id] page, root redirect, global reset, self-hosted font faces
 static/       reference-flag.svg, Noto Sans fonts, robots.txt
 ```
 
@@ -55,7 +55,7 @@ static/       reference-flag.svg, Noto Sans fonts, robots.txt
 
 ### Geometry
 
-Section 4 of `PLAN.md` is the source of truth for the construction. `geometry/primitives.ts` provides the line-line, line-circle and circle-circle intersections, arc sampling and mitred polygon offset; `flags/nepal/construction.ts` derives every point and shape from those definitions (`AB = 1`, y-up, A at the origin). Golden values appear only in tests (tolerance `1e-5`), never in app code.
+Section 4 of `docs/plan-phase-one.md` is the source of truth for the construction. `geometry/primitives.ts` provides the line-line, line-circle and circle-circle intersections, arc sampling and mitred polygon offset; `flags/nepal/construction.ts` derives every point and shape from those definitions (`AB = 1`, y-up, A at the origin). Golden values appear only in tests (tolerance `1e-5`), never in app code.
 
 The moon's eight-triangle phase is a named constant (`MOON_RAY_PHASE`), as required by the schedule's interpretive note. The finished flag is compared against `static/reference-flag.svg` by pixel-region sampling in `export/svg.test.ts`.
 

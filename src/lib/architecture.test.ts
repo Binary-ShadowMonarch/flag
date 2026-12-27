@@ -20,4 +20,18 @@ describe('library boundaries', () => {
 		}
 		expect(offenders).toEqual([]);
 	});
+
+	it('keeps flag-specific names and colour words outside flags/nepal/ and tests', () => {
+		const allowedDir = join('src', 'lib', 'flags', 'nepal') + '/';
+		const flagWord = /\b(nepal|crimson|moon|sun)\b/i;
+		const offenders: string[] = [];
+		for (const file of walk('src').filter(
+			(path) =>
+				/\.(ts|js|svelte)$/.test(path) && !path.endsWith('.test.ts') && !path.endsWith('.spec.ts')
+		)) {
+			if (file.startsWith(allowedDir)) continue;
+			if (flagWord.test(readFileSync(file, 'utf8'))) offenders.push(file);
+		}
+		expect(offenders).toEqual([]);
+	});
 });

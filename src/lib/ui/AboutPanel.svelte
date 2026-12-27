@@ -21,23 +21,25 @@
 	</header>
 
 	<div class="panel-body">
-		<p class="intro">{strings.about.intro}</p>
+		<p class="intro">{flag.copy.about.intro}</p>
 
 		<section aria-labelledby="about-source-title">
 			<h3 id="about-source-title">{strings.about.sourceLabel}</h3>
 			<p class="source-link">
-				<a href={flag.source.url} target="_blank" rel="noreferrer">{flag.source.title}</a>
+				<a href={flag.meta.source.url} target="_blank" rel="noreferrer">{flag.meta.source.title}</a>
 			</p>
 		</section>
 
 		<section aria-labelledby="about-geometry-title">
-			<h3 id="about-geometry-title">{strings.about.geometryTitle}</h3>
-			<p>{strings.about.geometryText}</p>
+			<h3 id="about-geometry-title">
+				{flag.copy.about.geometryTitle ?? strings.about.title}
+			</h3>
+			<p>{flag.copy.about.geometryText}</p>
 		</section>
 
 		<section aria-labelledby="about-controls-title">
-			<h3 id="about-controls-title">{strings.about.interactionTitle}</h3>
-			<p>{strings.about.interactionText}</p>
+			<h3 id="about-controls-title">{strings.about.controlsTitle}</h3>
+			<p>{strings.about.controlsText}</p>
 		</section>
 	</div>
 </div>

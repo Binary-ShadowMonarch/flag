@@ -30,10 +30,13 @@ export const flattenPoints = (points: Vec2[]): number[] => {
 	return flat;
 };
 
-export const fillLayer = (color: string): { renderOrder: number; z: number } => {
-	if (color === 'blue') return { renderOrder: 10, z: 0.01 };
-	if (color === 'white') return { renderOrder: 30, z: 0.03 };
-	return { renderOrder: 20, z: 0.02 };
+/** Convert a fill layer order into a z offset that stays below strokes. */
+export const fillLayer = (layer?: number): { renderOrder: number; z: number } => {
+	const order = layer ?? 20;
+	return {
+		renderOrder: order,
+		z: Math.min(0.039, Math.max(0.001, order * 0.001))
+	};
 };
 
 export const pointRadius = (pixelToWorld: number): number => 4.6 * pixelToWorld;

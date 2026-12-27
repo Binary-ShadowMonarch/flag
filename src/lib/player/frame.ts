@@ -1,5 +1,6 @@
 import type { DisplayItem, Emphasis } from './types-public';
 import { clamp } from '../geometry/primitives';
+import { isLightColor } from '../color';
 import type { Flag, Primitive, Shape, Step } from '../flags/types';
 
 export type { DisplayItem, Emphasis };
@@ -28,6 +29,12 @@ const localProgress = (primitive: Primitive, progress: number): number => {
 	return clamp((progress - start) / (end - start), 0, 1);
 };
 
+const isLightFill = (flag: Flag, shape: Shape): boolean => {
+	if (shape.kind !== 'fill') return false;
+	const entry = flag.palette[shape.color];
+	return entry ? isLightColor(entry.hex) : false;
+};
+
 /**
  * Pure frame function: computes everything needed to paint a frame for a given
  * step and progress. Seeking, reversing and replaying need no renderer state.
@@ -39,8 +46,8 @@ export const frame = (flag: Flag, rawStepIndex: number, rawProgress: number): Di
 	const currentStep = flag.steps[stepIndex];
 	const highlightIds = new Set(currentStep.highlights);
 	const isFinalStep = stepIndex === lastIndex;
-	const borderStepIndex = flag.steps.findIndex((s) => s.phase === 'border');
-	const tintWhite = borderStepIndex >= 0 && stepIndex < borderStepIndex;
+	const finalizeIndex = flag.steps.findIndex((s) => s.id === flag.finalizeStepId);
+	const tintLight = finalizeIndex >= 0 && stepIndex < finalizeIndex;
 
 	const collected = collectPrimitives(flag, stepIndex);
 	const display: DisplayItem[] = [];
@@ -75,8 +82,8 @@ export const frame = (flag: Flag, rawStepIndex: number, rawProgress: number): Di
 			opacity = primitive.role === 'outline' ? 0.85 : 0.62;
 		}
 
-		const shape: Shape = primitive.shape;
-		const tint = tintWhite && shape.kind === 'fill' && shape.color === 'white';
+		const shape = primitive.shape;
+		const tint = tintLight && isLightFill(flag, shape);
 
 		display.push({
 			id: primitive.id,

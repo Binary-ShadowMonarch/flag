@@ -2,7 +2,56 @@ import type { Box, PathCommand, Vec2 } from '../geometry/primitives';
 
 export type { Box, PathCommand, Vec2 };
 
-export type ColorToken = 'crimson' | 'blue' | 'white' | 'ink' | 'paper' | 'accent' | 'dim' | 'tint';
+/** A fill colour is a key in the flag's palette, or one of the UI tokens. */
+export type UiToken = 'ink' | 'paper' | 'accent' | 'dim' | 'tint';
+export type ColorToken = string;
+
+export type PaletteSource = 'law' | 'regulation' | 'approximate';
+
+export type PaletteEntry = {
+	name: string;
+	hex: string;
+	source: PaletteSource;
+	meaning?: string;
+};
+
+export type Provenance = 'law' | 'regulation' | 'construction-sheet' | 'published';
+
+export type Region = 'asia' | 'europe' | 'africa' | 'americas' | 'oceania';
+
+export type FlagMeta = {
+	country: string;
+	officialName: string;
+	adopted: string;
+	ratio: { w: number; h: number };
+	region: Region;
+	difficulty: 1 | 2 | 3;
+	provenance: Provenance;
+	source: { title: string; url: string };
+	secondarySources?: { title: string; url: string }[];
+};
+
+export type FlagBrand = {
+	primary: string;
+	secondary?: string;
+};
+
+export type FlagPhase = {
+	id: string;
+	label: string;
+};
+
+export type FlagCopy = {
+	title: string;
+	subtitle: string;
+	phases: FlagPhase[];
+	about: {
+		intro: string;
+		geometryTitle?: string;
+		geometryText: string;
+	};
+	facts?: string[];
+};
 
 export type LabelDir = 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w' | 'nw';
 
@@ -11,7 +60,8 @@ export type Shape =
 	| { kind: 'arc'; c: Vec2; r: number; from: number; to: number }
 	| { kind: 'circle'; c: Vec2; r: number }
 	| { kind: 'point'; at: Vec2; label: string; labelDir: LabelDir }
-	| { kind: 'fill'; path: PathCommand[]; color: ColorToken };
+	| { kind: 'fill'; path: PathCommand[]; color: ColorToken; layer?: number }
+	| { kind: 'dimension'; a: Vec2; b: Vec2; label: string; offset: number };
 
 export type PrimitiveRole = 'guide' | 'outline' | 'final';
 
@@ -23,15 +73,31 @@ export type Primitive = {
 	timing?: { start: number; end: number };
 };
 
-export type StepPhase = 'shape' | 'moon' | 'sun' | 'border';
+export type StepKind = 'official' | 'explainer';
+
+export type Measure = {
+	label: string;
+	value: string;
+	/** Optional primitive ids this measurement refers to, used for linked hover. */
+	targets?: string[];
+};
+
+export type MathItem = {
+	label: string;
+	formula?: string;
+	value?: string;
+};
 
 export type Step = {
 	id: string;
 	clause: number;
-	phase: StepPhase;
+	phase: string;
+	kind: StepKind;
 	title: string;
 	explanation: string;
 	officialText?: string;
+	measures?: Measure[];
+	maths?: MathItem[];
 	adds: Primitive[];
 	highlights: string[];
 	focus?: Box;
@@ -40,14 +106,28 @@ export type Step = {
 
 export type Flag = {
 	id: string;
-	name: string;
-	source: { title: string; url: string };
-	colors: Record<string, string>;
+	meta: FlagMeta;
+	palette: Record<string, PaletteEntry>;
+	brand: FlagBrand;
+	phases: FlagPhase[];
+	copy: FlagCopy;
+	finalizeStepId: string;
 	bounds: Box;
 	steps: Step[];
 };
 
+export type FlagIndexEntry = {
+	id: string;
+	meta: FlagMeta;
+	palette: Record<string, PaletteEntry>;
+	brand: FlagBrand;
+	phases: FlagPhase[];
+	title: string;
+	subtitle: string;
+	stepCount: number;
+};
+
 export interface FlagRepository {
-	list(): Array<{ id: string; name: string }>;
-	get(id: string): Flag | undefined;
+	listMeta(): FlagIndexEntry[];
+	load(id: string): Promise<Flag | undefined>;
 }

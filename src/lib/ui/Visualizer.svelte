@@ -55,7 +55,7 @@
 	const canvasLabel = $derived(
 		currentStep
 			? strings.canvas.label(currentStep.clause, flag.steps.length, currentStep.title)
-			: flag.name
+			: flag.copy.title
 	);
 
 	const goToStep = (index: number) => {
@@ -186,8 +186,8 @@
 <main class="app" style={themeStyle(themeName)}>
 	<header class="topbar">
 		<div class="brand">
-			<h1>{strings.brand.title}</h1>
-			<span class="brand-sub">{strings.brand.subtitle}</span>
+			<h1>{flag.copy.title}</h1>
+			<span class="brand-sub">{flag.copy.subtitle}</span>
 		</div>
 
 		<div class="header-actions">
@@ -208,7 +208,7 @@
 				title={themeName === 'dark' ? strings.header.toLight : strings.header.toDark}
 				onclick={() => (themeName = themeName === 'dark' ? 'light' : 'dark')}
 			>
-				<Icon name={themeName === 'dark' ? 'sun' : 'moon'} />
+				<Icon name={themeName === 'dark' ? 'light' : 'dark'} />
 			</button>
 			<button
 				type="button"

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Flag } from '../flags/types';
+	import { phaseLabel } from '../flags/phases';
 	import type { FlagPlayer } from '../player/player.svelte';
 	import { locateTime, timeAt, type Timeline } from '../player/timeline';
 	import Icon from './Icon.svelte';
@@ -85,7 +86,7 @@
 					<span
 						class="segment"
 						style:flex-grow={phase.durationMs}
-						title={strings.phases[phase.phase]}
+						title={phaseLabel(flag.phases, phase.phase)}
 					></span>
 				{/each}
 			</div>

@@ -118,7 +118,7 @@
 					aria-pressed={themeName === 'light'}
 					onclick={() => (themeName = 'light')}
 				>
-					<Icon name="sun" size={16} />
+					<Icon name="light" size={16} />
 					{strings.settings.themeLight}
 				</button>
 				<button
@@ -127,7 +127,7 @@
 					aria-pressed={themeName === 'dark'}
 					onclick={() => (themeName = 'dark')}
 				>
-					<Icon name="moon" size={16} />
+					<Icon name="dark" size={16} />
 					{strings.settings.themeDark}
 				</button>
 			</div>

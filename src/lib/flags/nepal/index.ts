@@ -1,18 +1,22 @@
 import type { Flag } from '../types';
 import { nepalConstruction } from './construction';
-import { NEPAL_COLORS } from './palette';
+import { nepalCopy } from './copy';
+import { nepalBrand, nepalMeta } from './meta';
+import { NEPAL_COLORS, NEPAL_PALETTE } from './palette';
 import { nepalSteps } from './steps';
 
 export const nepalFlag: Flag = {
 	id: 'nepal',
-	name: 'Flag of Nepal',
-	source: {
-		title: 'Constitution of Nepal, Schedule-1 (Relating to Article 5)',
-		url: 'https://lawcommission.gov.np/en/archives/821/'
-	},
-	colors: { ...NEPAL_COLORS },
+	meta: nepalMeta,
+	palette: NEPAL_PALETTE,
+	brand: nepalBrand,
+	phases: nepalCopy.phases,
+	copy: nepalCopy,
+	finalizeStepId: 'step-23',
 	bounds: nepalConstruction.bounds,
 	steps: nepalSteps
 };
 
-export { nepalConstruction, NEPAL_COLORS, nepalSteps };
+export const flag = nepalFlag;
+
+export { nepalConstruction, NEPAL_COLORS, NEPAL_PALETTE, nepalSteps };

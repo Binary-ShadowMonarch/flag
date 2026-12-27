@@ -1,10 +1,9 @@
 import type { Flag } from '../flags/types';
 import type { DisplayItem } from '../player/types-public';
+import { mixHex } from '../color';
 
 export type RenderColors = {
-	crimson: string;
-	blue: string;
-	white: string;
+	palette: Record<string, string>;
 	paper: string;
 	ink: string;
 	accent: string;
@@ -23,55 +22,29 @@ export const DEFAULT_THEME: Pick<RenderColors, 'paper' | 'ink' | 'accent' | 'dim
 	dim: '#8C8275'
 };
 
-const parseHex = (hex: string): [number, number, number] => {
-	const clean = hex.replace('#', '');
-	const expanded =
-		clean.length === 3
-			? clean
-					.split('')
-					.map((c) => c + c)
-					.join('')
-			: clean.padEnd(6, '0').slice(0, 6);
-	return [
-		parseInt(expanded.slice(0, 2), 16),
-		parseInt(expanded.slice(2, 4), 16),
-		parseInt(expanded.slice(4, 6), 16)
-	];
-};
-
-const toHex = (n: number) =>
-	Math.round(Math.min(255, Math.max(0, n)))
-		.toString(16)
-		.padStart(2, '0');
-
-export const mixHex = (a: string, b: string, amountOfA: number): string => {
-	const [r1, g1, b1] = parseHex(a);
-	const [r2, g2, b2] = parseHex(b);
-	const t = Math.min(1, Math.max(0, amountOfA));
-	return `#${toHex(r1 * t + r2 * (1 - t))}${toHex(g1 * t + g2 * (1 - t))}${toHex(b1 * t + b2 * (1 - t))}`;
-};
-
 export const resolveColors = (flag: Flag, theme?: ThemeOverrides): RenderColors => {
-	const crimson = flag.colors.crimson ?? '#DC143C';
-	const blue = flag.colors.blue ?? '#003893';
-	const white = flag.colors.white ?? '#FFFFFF';
+	const palette: Record<string, string> = {};
+	for (const [key, entry] of Object.entries(flag.palette)) {
+		palette[key] = entry.hex;
+	}
+	const primary =
+		palette[flag.brand.primary] ??
+		(flag.brand.secondary ? palette[flag.brand.secondary] : undefined) ??
+		DEFAULT_THEME.ink;
 	const paper = theme?.paper ?? DEFAULT_THEME.paper;
 	return {
-		crimson,
-		blue,
-		white,
+		palette,
 		paper,
 		ink: theme?.ink ?? DEFAULT_THEME.ink,
 		accent: theme?.accent ?? DEFAULT_THEME.accent,
 		dim: theme?.dim ?? DEFAULT_THEME.dim,
-		tint: theme?.tint ?? mixHex(crimson, paper, 0.22)
+		tint: theme?.tint ?? mixHex(primary, paper, 0.22)
 	};
 };
 
 export const fillColor = (token: string, colors: RenderColors, tinted: boolean): string => {
-	if (token === 'white') return tinted ? colors.tint : colors.white;
-	if (token === 'crimson') return colors.crimson;
-	if (token === 'blue') return colors.blue;
+	if (tinted) return colors.tint;
+	if (token in colors.palette) return colors.palette[token];
 	if (token === 'paper') return colors.paper;
 	if (token === 'ink') return colors.ink;
 	if (token === 'accent') return colors.accent;

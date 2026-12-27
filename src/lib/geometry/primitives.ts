@@ -106,6 +106,11 @@ export const circleCircleIntersections = (c1: Vec2, r1: number, c2: Vec2, r2: nu
 	return sortPoints(points);
 };
 
+/** Short aliases kept for authoring kits and tests. */
+export const lineLine = lineLineIntersection;
+export const lineCircle = lineCircleIntersections;
+export const circleCircle = circleCircleIntersections;
+
 /** A point at fraction t along a straight segment. */
 export const sampleSegment = (a: Vec2, b: Vec2, t: number): Vec2 => lerp(a, b, t);
 

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Flag, Step } from '../flags/types';
+	import { phaseLabel } from '../flags/phases';
 	import Icon from './Icon.svelte';
 	import { strings } from './strings';
 
@@ -32,7 +33,12 @@
 <article class="card" aria-labelledby="step-title">
 	<div class="eyebrow">
 		<span class="step-of">{strings.stepCard.stepOf(step.clause, flag.steps.length)}</span>
-		<span class="phase-pill">{strings.phases[step.phase]}</span>
+		<span class="pills">
+			{#if step.kind === 'explainer'}
+				<span class="explainer-pill">{strings.stepCard.explainer}</span>
+			{/if}
+			<span class="phase-pill">{phaseLabel(flag.phases, step.phase)}</span>
+		</span>
 	</div>
 
 	<h2 id="step-title" class="title">{step.title}</h2>
@@ -60,7 +66,9 @@
 					{/if}
 				{/each}
 				<p class="source-link">
-					<a href={flag.source.url} target="_blank" rel="noreferrer">{flag.source.title}</a>
+					<a href={flag.meta.source.url} target="_blank" rel="noreferrer">
+						{flag.meta.source.title}
+					</a>
 				</p>
 			</div>
 		</details>
@@ -89,7 +97,14 @@
 		font-variant-numeric: tabular-nums;
 	}
 
-	.phase-pill {
+	.pills {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+	}
+
+	.phase-pill,
+	.explainer-pill {
 		display: inline-flex;
 		align-items: center;
 		min-height: 24px;
@@ -101,6 +116,12 @@
 		font-weight: 600;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
+	}
+
+	.explainer-pill {
+		background: var(--panel);
+		color: var(--ink-soft);
+		border: 1px solid var(--line-strong);
 	}
 
 	.title {

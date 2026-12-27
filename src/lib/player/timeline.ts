@@ -1,4 +1,4 @@
-import type { Flag, Step, StepPhase } from '../flags/types';
+import type { Flag, Step } from '../flags/types';
 
 export type TimelineStep = {
 	index: number;
@@ -9,7 +9,7 @@ export type TimelineStep = {
 };
 
 export type TimelinePhase = {
-	phase: StepPhase;
+	phase: string;
 	startMs: number;
 	endMs: number;
 	durationMs: number;

@@ -1,5 +1,6 @@
 <script lang="ts">
-	import type { Flag, StepPhase } from '../flags/types';
+	import type { Flag } from '../flags/types';
+	import { phaseLabel } from '../flags/phases';
 	import { strings } from './strings';
 
 	let {
@@ -13,7 +14,7 @@
 	} = $props();
 
 	type Group = {
-		phase: StepPhase;
+		phase: string;
 		first: number;
 		last: number;
 		items: Array<{ index: number; step: Flag['steps'][number] }>;
@@ -42,9 +43,9 @@
 <div class="rail">
 	<div class="rail-scroll">
 		{#each groups as group (group.phase + group.first)}
-			<section class="group" aria-label={strings.phases[group.phase]}>
+			<section class="group" aria-label={phaseLabel(flag.phases, group.phase)}>
 				<h3 class="group-title">
-					<span>{strings.phases[group.phase]}</span>
+					<span>{phaseLabel(flag.phases, group.phase)}</span>
 					<span class="range">{strings.rail.groupRange(group.first, group.last)}</span>
 				</h3>
 				<ul class="items">

@@ -10,7 +10,7 @@ export type DisplayItem = {
 	progress: number;
 	opacity: number;
 	emphasis: Emphasis;
-	/** White final fills are tinted crimson until the border step. */
+	/** Light fills are tinted with the brand colour until the finalize step. */
 	tinted: boolean;
 	labelOpacity: number;
 	clause: number;
