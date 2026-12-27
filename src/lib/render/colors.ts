@@ -80,3 +80,29 @@ export const labelColor = (item: DisplayItem, colors: RenderColors): string => {
 	if (item.emphasis === 'dim') return colors.dim;
 	return colors.ink;
 };
+
+export const colorsEqual = (a: RenderColors, b: RenderColors): boolean =>
+	a.paper === b.paper &&
+	a.ink === b.ink &&
+	a.accent === b.accent &&
+	a.dim === b.dim &&
+	a.tint === b.tint &&
+	Object.keys(b.palette).every((key) => a.palette[key] === b.palette[key]);
+
+/** Interpolate every canvas colour; t = 0 is `from`, t = 1 is `to`. */
+export const lerpRenderColors = (from: RenderColors, to: RenderColors, t: number): RenderColors => {
+	const amount = Math.min(1, Math.max(0, t));
+	const mix = (start: string, end: string) => mixHex(end, start, amount);
+	const palette: Record<string, string> = {};
+	for (const key of Object.keys(to.palette)) {
+		palette[key] = mix(from.palette[key] ?? to.palette[key], to.palette[key]);
+	}
+	return {
+		palette,
+		paper: mix(from.paper, to.paper),
+		ink: mix(from.ink, to.ink),
+		accent: mix(from.accent, to.accent),
+		dim: mix(from.dim, to.dim),
+		tint: mix(from.tint, to.tint)
+	};
+};

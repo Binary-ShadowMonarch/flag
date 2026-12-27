@@ -1,73 +1,93 @@
+import { deriveAccent, deriveFlagAccent, type AccentSource, type AccentTokens } from '../accent';
+import { mixHex } from '../color';
 import type { ThemeOverrides } from '../render/colors';
+import { BASE_THEMES, type ThemeName } from '../theme-base';
 
-export type ThemeName = 'light' | 'dark';
+export type { ThemeName };
 
 export type Theme = {
 	canvas: ThemeOverrides;
 	css: Record<string, string>;
 };
 
-const lightCss: Record<string, string> = {
-	'--paper': '#F6F1E7',
-	'--panel': '#EFE8DA',
-	'--surface': '#FBF8F2',
-	'--ink': '#2A2520',
-	'--ink-soft': '#51493F',
-	'--dim': '#6B6257',
-	'--line': 'rgba(42, 37, 32, 0.14)',
-	'--line-strong': 'rgba(42, 37, 32, 0.32)',
-	'--accent': '#C2410C',
-	'--accent-ink': '#9A3412',
-	'--accent-contrast': '#FFF7ED',
-	'--accent-soft': 'rgba(194, 65, 12, 0.11)',
-	'--backdrop': 'rgba(24, 20, 16, 0.5)',
-	'--shadow': '0 10px 28px rgba(42, 37, 32, 0.16)',
-	'--grid-line': 'rgba(42, 37, 32, 0.055)'
+export const accentFor = (name: ThemeName, flag?: AccentSource): AccentTokens =>
+	flag ? deriveFlagAccent(flag, name) : deriveAccent(BASE_THEMES[name].ink, name);
+
+/** Interface tokens for the current theme and optional flag accent. */
+export const themeTokens = (name: ThemeName, flag?: AccentSource): Record<string, string> => {
+	const base = BASE_THEMES[name];
+	const accent = accentFor(name, flag);
+	return {
+		'--paper': base.paper,
+		'--panel': base.panel,
+		'--surface': base.surface,
+		'--ink': base.ink,
+		'--ink-soft': base.inkSoft,
+		'--dim': base.dim,
+		'--line': base.line,
+		'--line-strong': base.lineStrong,
+		'--accent': accent.accent,
+		'--accent-ink': accent.accentInk,
+		'--accent-contrast': accent.accentContrast,
+		'--accent-soft': accent.accentSoft,
+		'--accent-ring': accent.accentRing,
+		'--panel-wash': accent.panelWash,
+		'--paper-wash': accent.paperWash,
+		'--backdrop': base.backdrop,
+		'--shadow': base.shadow,
+		'--grid-line': base.gridLine
+	};
 };
 
-const darkCss: Record<string, string> = {
-	'--paper': '#1B1815',
-	'--panel': '#1F1B17',
-	'--surface': '#26211C',
-	'--ink': '#F2EADB',
-	'--ink-soft': '#D4C9B9',
-	'--dim': '#A79C8C',
-	'--line': 'rgba(242, 234, 219, 0.13)',
-	'--line-strong': 'rgba(242, 234, 219, 0.32)',
-	'--accent': '#FB923C',
-	'--accent-ink': '#FDBA74',
-	'--accent-contrast': '#1A1206',
-	'--accent-soft': 'rgba(251, 146, 60, 0.14)',
-	'--backdrop': 'rgba(0, 0, 0, 0.62)',
-	'--shadow': '0 12px 32px rgba(0, 0, 0, 0.5)',
-	'--grid-line': 'rgba(242, 234, 219, 0.045)'
+/** Only the accent tokens, for gallery cards that carry their own flag. */
+export const accentTokens = (name: ThemeName, flag: AccentSource): Record<string, string> => {
+	const accent = accentFor(name, flag);
+	return {
+		'--accent': accent.accent,
+		'--accent-ink': accent.accentInk,
+		'--accent-contrast': accent.accentContrast,
+		'--accent-soft': accent.accentSoft,
+		'--accent-ring': accent.accentRing,
+		'--panel-wash': accent.panelWash,
+		'--paper-wash': accent.paperWash
+	};
 };
 
-export const THEMES: Record<ThemeName, Theme> = {
-	light: {
-		canvas: {
-			paper: '#F6F1E7',
-			ink: '#2A2520',
-			accent: '#C2410C',
-			dim: '#8C8275'
-		},
-		css: lightCss
-	},
-	dark: {
-		canvas: {
-			paper: '#1B1815',
-			ink: '#F2EADB',
-			accent: '#FB923C',
-			dim: '#978C7D',
-			// Keep the not-yet-border white fills legible on dark paper.
-			tint: '#D9A2A4'
-		},
-		css: darkCss
-	}
+/** Canvas colours for the current theme and optional flag. */
+export const themeCanvas = (name: ThemeName, flag?: AccentSource): ThemeOverrides => {
+	const base = BASE_THEMES[name];
+	const accent = accentFor(name, flag);
+	const tintAmount = name === 'dark' ? 0.32 : 0.22;
+	return {
+		paper: base.paper,
+		ink: base.ink,
+		accent: accent.accent,
+		dim: base.canvasDim,
+		tint: mixHex(accent.source, base.paper, tintAmount)
+	};
 };
 
-/** Serialise the theme tokens for an inline style attribute. */
-export const themeStyle = (name: ThemeName): string =>
-	Object.entries(THEMES[name].css)
+const serialise = (tokens: Record<string, string>): string =>
+	Object.entries(tokens)
 		.map(([key, value]) => `${key}: ${value}`)
 		.join('; ');
+
+/** Serialise the theme tokens for an inline style attribute. */
+export const themeStyle = (name: ThemeName, flag?: AccentSource): string =>
+	serialise(themeTokens(name, flag));
+
+/** Serialise only the accent tokens for a gallery card. */
+export const accentStyle = (name: ThemeName, flag: AccentSource): string =>
+	serialise(accentTokens(name, flag));
+
+/** Neutral themes kept as a convenient snapshot for callers without a flag. */
+export const THEMES: Record<ThemeName, Theme> = {
+	light: {
+		canvas: themeCanvas('light'),
+		css: themeTokens('light')
+	},
+	dark: {
+		canvas: themeCanvas('dark'),
+		css: themeTokens('dark')
+	}
+};

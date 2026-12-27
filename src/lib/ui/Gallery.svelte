@@ -4,8 +4,9 @@
 	import { readCompletedFlags } from '../progress';
 	import FlagPreview from './FlagPreview.svelte';
 	import Icon from './Icon.svelte';
+	import { previewFaviconHref } from '../render/preview';
 	import { strings } from './strings';
-	import { themeStyle, type ThemeName } from './theme';
+	import { accentStyle, themeStyle, themeTokens, type ThemeName } from './theme';
 
 	let { entries }: { entries: FlagIndexEntry[] } = $props();
 
@@ -39,7 +40,18 @@
 	};
 
 	const provenanceLabel = (value: Provenance) => strings.provenance[value];
+	const metaThemeColor = $derived(themeTokens(themeName)['--panel']);
+	const faviconHref = $derived(
+		entries[0] ? previewFaviconHref(entries[0].preview, entries[0].palette) : ''
+	);
 </script>
+
+<svelte:head>
+	<meta name="theme-color" content={metaThemeColor} />
+	{#if faviconHref}
+		<link rel="icon" type="image/svg+xml" href={faviconHref} />
+	{/if}
+</svelte:head>
 
 <main class="gallery-page" style={themeStyle(themeName)}>
 	<header class="gallery-head">
@@ -64,8 +76,9 @@
 				class="card"
 				href={`/flags/${entry.id}`}
 				aria-label={strings.gallery.openFlag(entry.title)}
+				style={accentStyle(themeName, entry)}
 			>
-				<div class="preview">
+				<div class="preview" style={`view-transition-name: flag-preview-${entry.id}`}>
 					<FlagPreview preview={entry.preview} palette={entry.palette} />
 					{#if mounted && completed.includes(entry.id)}
 						<span
@@ -111,8 +124,16 @@
 	.gallery-page {
 		min-height: 100dvh;
 		padding: clamp(20px, 4vw, 48px);
-		background: var(--paper);
+		background: var(--paper-wash);
 		color: var(--ink);
+		transition:
+			--accent 400ms ease,
+			--accent-ink 400ms ease,
+			--accent-contrast 400ms ease,
+			--accent-soft 400ms ease,
+			--accent-ring 400ms ease,
+			--panel-wash 400ms ease,
+			--paper-wash 400ms ease;
 	}
 
 	.gallery-head {
@@ -181,17 +202,24 @@
 		transition:
 			transform 180ms ease,
 			border-color 180ms ease,
-			box-shadow 180ms ease;
+			box-shadow 180ms ease,
+			--accent 400ms ease,
+			--accent-ink 400ms ease,
+			--accent-contrast 400ms ease,
+			--accent-soft 400ms ease,
+			--accent-ring 400ms ease,
+			--panel-wash 400ms ease,
+			--paper-wash 400ms ease;
 	}
 
 	.card:hover {
 		transform: translateY(-2px);
-		border-color: var(--line-strong);
+		border-color: var(--accent);
 		box-shadow: var(--shadow);
 	}
 
 	.card:focus-visible {
-		outline: 3px solid var(--accent);
+		outline: 3px solid var(--accent-ring);
 		outline-offset: 3px;
 	}
 
@@ -203,7 +231,7 @@
 		height: 190px;
 		padding: 20px 24px;
 		border-bottom: 1px solid var(--line);
-		background: var(--panel);
+		background: var(--panel-wash);
 	}
 
 	.preview :global(.flag-preview) {
@@ -353,6 +381,10 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
+		.gallery-page {
+			transition: none;
+		}
+
 		.card {
 			transition: none;
 		}

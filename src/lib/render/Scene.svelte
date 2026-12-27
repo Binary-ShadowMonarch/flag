@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { useThrelte } from '@threlte/core';
 	import { Color } from 'three';
 	import type { Flag } from '../flags/types';
@@ -11,7 +12,14 @@
 	import StrokePrimitive from './StrokePrimitive.svelte';
 	import CameraRig from './CameraRig.svelte';
 	import ToolIndicator from './ToolIndicator.svelte';
-	import { resolveColors, type ThemeOverrides } from './colors';
+	import { easeInOutCubic } from './camera';
+	import {
+		colorsEqual,
+		lerpRenderColors,
+		resolveColors,
+		type RenderColors,
+		type ThemeOverrides
+	} from './colors';
 
 	let {
 		flag,
@@ -30,7 +38,9 @@
 	} = $props();
 
 	const { scene, invalidate } = useThrelte();
-	const colors = $derived(resolveColors(flag, theme));
+	const targetColors = $derived(resolveColors(flag, theme));
+	let colors = $state.raw<RenderColors>(untrack(() => resolveColors(flag, theme)));
+	let colorFrame = 0;
 	const labelFont = '/fonts/NotoSans-Medium.ttf';
 
 	let pixelToWorld = $state(0.002);
@@ -62,6 +72,28 @@
 			}
 		}
 		return undefined;
+	});
+
+	$effect(() => {
+		const target = targetColors;
+		const from = untrack(() => colors);
+		if (colorsEqual(from, target)) return;
+		cancelAnimationFrame(colorFrame);
+		if (player.reducedMotion) {
+			colors = target;
+			invalidate();
+			return;
+		}
+		const started = performance.now();
+		const duration = 400;
+		const step = (now: number) => {
+			const t = Math.min(1, Math.max(0, (now - started) / duration));
+			colors = lerpRenderColors(from, target, easeInOutCubic(t));
+			invalidate();
+			if (t < 1) colorFrame = requestAnimationFrame(step);
+		};
+		colorFrame = requestAnimationFrame(step);
+		return () => cancelAnimationFrame(colorFrame);
 	});
 
 	$effect(() => {

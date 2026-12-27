@@ -9,6 +9,7 @@
 	import { buildTimeline } from '../player/timeline';
 	import FlagCanvas from '../render/FlagCanvas.svelte';
 	import { renderFlagSvg } from '../export/svg';
+	import { flagFaviconHref } from '../render/favicon';
 	import {
 		canvasToPngBlob,
 		downloadBlob,
@@ -24,7 +25,7 @@
 	import Transport from './Transport.svelte';
 	import { markFlagCompleted } from '../progress';
 	import { strings } from './strings';
-	import { THEMES, themeStyle, type ThemeName } from './theme';
+	import { themeCanvas, themeStyle, themeTokens, type ThemeName } from './theme';
 
 	let { flag }: { flag: Flag } = $props();
 
@@ -47,7 +48,9 @@
 	let canvasEl = $state<HTMLCanvasElement | null>(null);
 
 	const currentStep = $derived(flag.steps[player.stepIndex] ?? flag.steps[0]);
-	const canvasTheme = $derived(THEMES[themeName].canvas);
+	const canvasTheme = $derived(themeCanvas(themeName, flag));
+	const metaThemeColor = $derived(themeTokens(themeName, flag)['--panel']);
+	const faviconHref = $derived(flagFaviconHref(flag));
 	const liveText = $derived(
 		currentStep
 			? `${strings.canvas.liveOf(currentStep.clause, flag.steps.length, currentStep.title)} ${currentStep.explanation}`
@@ -190,8 +193,18 @@
 	});
 </script>
 
-<main class="app" style={themeStyle(themeName)}>
+<svelte:head>
+	<meta name="theme-color" content={metaThemeColor} />
+	<link rel="icon" type="image/svg+xml" href={faviconHref} />
+</svelte:head>
+
+<main class="app" style={themeStyle(themeName, flag)}>
 	<header class="topbar">
+		<div class="palette-stripe" aria-hidden="true">
+			{#each Object.values(flag.palette) as entry (entry.name)}
+				<span style:background={entry.hex}></span>
+			{/each}
+		</div>
 		<div class="brand">
 			<h1>{flag.copy.title}</h1>
 			<span class="brand-sub">{flag.copy.subtitle}</span>
@@ -252,7 +265,7 @@
 		</aside>
 
 		<section class="stage-panel">
-			<div class="stage-frame">
+			<div class="stage-frame" style={`view-transition-name: flag-preview-${flag.id}`}>
 				<FlagCanvas
 					{flag}
 					{player}
@@ -332,20 +345,43 @@
 		grid-template-rows: auto minmax(0, 1fr) auto;
 		height: 100dvh;
 		overflow: hidden;
-		background: var(--paper);
+		background: var(--paper-wash);
 		color: var(--ink);
+		transition:
+			--accent 400ms ease,
+			--accent-ink 400ms ease,
+			--accent-contrast 400ms ease,
+			--accent-soft 400ms ease,
+			--accent-ring 400ms ease,
+			--panel-wash 400ms ease,
+			--paper-wash 400ms ease;
 	}
 
 	.topbar {
+		position: relative;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 12px;
 		min-width: 0;
-		min-height: 60px;
-		padding: 8px 14px 8px 20px;
-		background: var(--panel);
+		min-height: 64px;
+		padding: 8px 14px 10px 20px;
+		background: var(--panel-wash);
 		border-bottom: 1px solid var(--line);
+	}
+
+	.palette-stripe {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		display: flex;
+		height: 4px;
+		overflow: hidden;
+	}
+
+	.palette-stripe span {
+		flex: 1;
 	}
 
 	.brand {
@@ -438,7 +474,7 @@
 	.rail-panel {
 		min-height: 0;
 		overflow: hidden;
-		background: var(--panel);
+		background: var(--panel-wash);
 		border-right: 1px solid var(--line);
 	}
 
@@ -447,7 +483,7 @@
 		min-width: 0;
 		min-height: 0;
 		padding: 18px;
-		background-color: var(--paper);
+		background-color: var(--paper-wash);
 		background-image:
 			linear-gradient(var(--grid-line) 1px, transparent 1px),
 			linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
@@ -469,7 +505,7 @@
 		min-height: 0;
 		overflow-y: auto;
 		overscroll-behavior: contain;
-		background: var(--panel);
+		background: var(--panel-wash);
 		border-left: 1px solid var(--line);
 	}
 

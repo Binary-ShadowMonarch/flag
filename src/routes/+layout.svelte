@@ -1,13 +1,24 @@
 <script lang="ts">
 	import './layout.css';
-	import favicon from '#lib/assets/favicon.svg';
+	import { browser } from '$app/env';
+	import { onNavigate } from '$app/navigation';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
-</script>
 
-<svelte:head>
-	<link rel="icon" href={favicon} />
-</svelte:head>
+	onNavigate((navigation) => {
+		if (!browser || typeof document === 'undefined') return;
+		if (!('startViewTransition' in document)) return;
+		if (!navigation.from || !navigation.to) return;
+		if (navigation.from.url.pathname === navigation.to.url.pathname) return;
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		return new Promise<void>((resolve) => {
+			document.startViewTransition(async () => {
+				resolve();
+				await navigation.complete;
+			});
+		});
+	});
+</script>
 
 {@render children()}

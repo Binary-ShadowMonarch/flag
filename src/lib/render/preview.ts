@@ -35,3 +35,26 @@ export const previewPaths = (
 			fill: palette[fill.color]?.hex ?? '#000000'
 		}))
 		.filter((item) => item.d.length > 0);
+
+const escapeAttr = (value: string): string =>
+	value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+
+/** Small standalone SVG of a preview, used for favicons and static thumbnails. */
+export const previewSvg = (
+	preview: FlagPreview,
+	palette: Record<string, PaletteEntry>,
+	size = 64
+): string => {
+	const viewBox = previewViewBox(preview);
+	const body = previewPaths(preview, palette)
+		.map((path) => `<path d="${escapeAttr(path.d)}" fill="${escapeAttr(path.fill)}"/>`)
+		.join('');
+	return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="${viewBox}" preserveAspectRatio="xMidYMid meet">${body}</svg>`;
+};
+
+export const previewFaviconHref = (
+	preview: FlagPreview,
+	palette: Record<string, PaletteEntry>,
+	size = 64
+): string =>
+	`data:image/svg+xml;charset=utf-8,${encodeURIComponent(previewSvg(preview, palette, size))}`;

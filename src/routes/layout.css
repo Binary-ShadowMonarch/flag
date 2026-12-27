@@ -1,3 +1,45 @@
+@property --accent {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #2a2520;
+}
+
+@property --accent-ink {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #2a2520;
+}
+
+@property --accent-contrast {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #ffffff;
+}
+
+@property --accent-soft {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgba(42, 37, 32, 0.12);
+}
+
+@property --accent-ring {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #2a2520;
+}
+
+@property --panel-wash {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #efe8da;
+}
+
+@property --paper-wash {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #f6f1e7;
+}
+
 @font-face {
 	font-family: 'Noto Sans';
 	src: url('/fonts/NotoSans-Regular.ttf') format('truetype');
@@ -48,6 +90,24 @@ summary {
 
 button {
 	cursor: pointer;
+}
+
+a {
+	color: var(--accent-ink);
+	text-underline-offset: 2px;
+}
+
+:focus-visible {
+	outline: 3px solid var(--accent-ring);
+	outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none !important;
+	}
 }
 
 .sr-only {
