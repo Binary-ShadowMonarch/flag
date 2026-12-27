@@ -21,15 +21,18 @@ describe('library boundaries', () => {
 		expect(offenders).toEqual([]);
 	});
 
-	it('keeps flag-specific names and colour words outside flags/nepal/ and tests', () => {
-		const allowedDir = join('src', 'lib', 'flags', 'nepal') + '/';
+	it('keeps flag-specific names and colour words outside flag directories and tests', () => {
+		// Files directly in flags/ (types, registry, builders) are generic, as is
+		// the rest of src/. A flag's own folder (flags/<id>/) may use its own words.
 		const flagWord = /\b(nepal|crimson|moon|sun)\b/i;
+		const insideFlagDir = /^src\/lib\/flags\/[^/]+\//;
 		const offenders: string[] = [];
 		for (const file of walk('src').filter(
 			(path) =>
 				/\.(ts|js|svelte)$/.test(path) && !path.endsWith('.test.ts') && !path.endsWith('.spec.ts')
 		)) {
-			if (file.startsWith(allowedDir)) continue;
+			const normalised = file.split('\\').join('/');
+			if (insideFlagDir.test(normalised)) continue;
 			if (flagWord.test(readFileSync(file, 'utf8'))) offenders.push(file);
 		}
 		expect(offenders).toEqual([]);

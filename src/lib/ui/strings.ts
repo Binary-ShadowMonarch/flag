@@ -19,6 +19,7 @@ export const strings = {
 	stepCard: {
 		stepOf: (clause: number, total: number) => `Step ${clause} of ${total}`,
 		uses: 'Uses',
+		measures: 'Measures',
 		highlights: 'Highlights',
 		officialText: 'Official text',
 		source: 'Source',

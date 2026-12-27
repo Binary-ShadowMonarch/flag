@@ -44,6 +44,17 @@
 	<h2 id="step-title" class="title">{step.title}</h2>
 	<p class="explanation">{step.explanation}</p>
 
+	{#if step.measures && step.measures.length > 0}
+		<dl class="measures" aria-label={strings.stepCard.measures}>
+			{#each step.measures as measure (measure.label)}
+				<div class="measure">
+					<dt>{measure.label}</dt>
+					<dd>{measure.value}</dd>
+				</div>
+			{/each}
+		</dl>
+	{/if}
+
 	{#if usedPoints.length > 0}
 		<p class="uses">
 			<span class="uses-label">{strings.stepCard.uses}</span>
@@ -138,6 +149,41 @@
 		font-size: 0.9375rem;
 		line-height: 1.62;
 		color: var(--ink-soft);
+	}
+
+	.measures {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin: 14px 0 0;
+		padding: 0;
+	}
+
+	.measure {
+		display: flex;
+		flex-direction: column;
+		gap: 1px;
+		min-width: 96px;
+		padding: 7px 10px;
+		border: 1px solid var(--line-strong);
+		border-radius: 8px;
+		background: var(--surface);
+	}
+
+	.measure dt {
+		font-size: 10px;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--ink-soft);
+	}
+
+	.measure dd {
+		margin: 0;
+		font-size: 13px;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		color: var(--ink);
 	}
 
 	.uses {
