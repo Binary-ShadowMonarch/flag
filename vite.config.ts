@@ -20,6 +20,13 @@ export default defineConfig({
 			adapter: adapter({ fallback: '200.html' })
 		})
 	],
+	ssr: {
+		// @threlte/extras' barrel re-exports PerfMonitor -> three-perf, whose
+		// troika-* dependencies resolve to CJS/UMD entries under Node and trigger
+		// a `require('three')` deprecation warning in dev. Bundling them for SSR
+		// forces Vite to resolve their ESM builds instead.
+		noExternal: ['three-perf', /^troika-/]
+	},
 	test: {
 		expect: { requireAssertions: true },
 		projects: [
