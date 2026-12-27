@@ -44,7 +44,8 @@ export const strings = {
 		sortAlphabetical: 'A–Z',
 		sortDifficulty: 'Difficulty',
 		results: (count: number) => (count === 1 ? '1 flag' : `${count} flags`),
-		noResults: 'No flags match those filters.'
+		noResults: 'No flags match those filters.',
+		clearFilters: 'Clear filters'
 	},
 	provenance: {
 		law: 'Law',

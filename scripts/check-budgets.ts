@@ -72,6 +72,17 @@ const report = (label: string, bytes: number, limit: number): void => {
 const galleryHtml = path.join(root, 'index.html');
 const galleryModules = routeModules(galleryHtml);
 report('gallery route JS (gzip)', total(galleryModules), 90);
+const threeMarkers = ['WebGLRenderer', 'OrthographicCamera', 'BufferGeometry'];
+const galleryHasThree = [...galleryModules].some((file) => {
+	const text = readFileSync(file, 'utf8');
+	return threeMarkers.some((marker) => text.includes(marker));
+});
+if (galleryHasThree) {
+	console.log('FAIL gallery route loads Three.js code');
+	failures.push('gallery route loads Three.js code');
+} else {
+	console.log('ok   gallery route does not load Three.js');
+}
 
 const flagHtmlFiles = readdirSync(path.join(root, 'flags'))
 	.filter((name) => name.endsWith('.html'))

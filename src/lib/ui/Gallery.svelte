@@ -62,6 +62,15 @@
 	let region = $state<'all' | Region>('all');
 	let difficulty = $state<'all' | 1 | 2 | 3>('all');
 	let sort = $state<'alphabetical' | 'difficulty'>('alphabetical');
+	const hasFilters = $derived(
+		query.trim().length > 0 || region !== 'all' || difficulty !== 'all' || sort !== 'alphabetical'
+	);
+	const clearFilters = () => {
+		query = '';
+		region = 'all';
+		difficulty = 'all';
+		sort = 'alphabetical';
+	};
 
 	const filteredEntries = $derived.by(() => {
 		const needle = query.trim().toLowerCase();
@@ -227,6 +236,11 @@
 		<span class="result-count" aria-live="polite">
 			{strings.gallery.results(filteredEntries.length)}
 		</span>
+		{#if hasFilters}
+			<button type="button" class="clear-button" onclick={clearFilters}>
+				{strings.gallery.clearFilters}
+			</button>
+		{/if}
 	</div>
 	<section class="grid" aria-label={strings.gallery.title}>
 		{#each filteredEntries as entry (entry.id)}
@@ -444,6 +458,23 @@
 		font-size: 13px;
 		letter-spacing: 0;
 		text-transform: none;
+	}
+
+	.clear-button {
+		min-height: 42px;
+		padding: 0 10px;
+		border: 1px solid var(--line-strong);
+		border-radius: 10px;
+		background: var(--surface);
+		color: var(--ink-soft);
+		font-size: 12px;
+		font-weight: 500;
+	}
+
+	.clear-button:hover {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+		color: var(--ink);
 	}
 
 	.result-count {
