@@ -10,6 +10,7 @@
 	import PlayerTask from './PlayerTask.svelte';
 	import StrokePrimitive from './StrokePrimitive.svelte';
 	import CameraRig from './CameraRig.svelte';
+	import ToolIndicator from './ToolIndicator.svelte';
 	import { resolveColors, type ThemeOverrides } from './colors';
 
 	let {
@@ -47,6 +48,22 @@
 		});
 	});
 
+	const activeItem = $derived.by(() => {
+		for (let i = display.length - 1; i >= 0; i--) {
+			const item = display[i];
+			if (item.emphasis !== 'current' || item.opacity <= 0.01) continue;
+			if (item.progress <= 0 || item.progress >= 1) continue;
+			if (
+				item.shape.kind === 'segment' ||
+				item.shape.kind === 'arc' ||
+				item.shape.kind === 'circle'
+			) {
+				return item;
+			}
+		}
+		return undefined;
+	});
+
 	$effect(() => {
 		scene.background = new Color(colors.paper);
 		invalidate();
@@ -63,7 +80,7 @@
 	});
 </script>
 
-<CameraRig box={viewBox} bind:pixelToWorld />
+<CameraRig box={viewBox} reducedMotion={player.reducedMotion} bind:pixelToWorld />
 <PlayerTask {player} />
 
 {#each display as item (item.id)}
@@ -75,3 +92,5 @@
 		<StrokePrimitive {item} {colors} />
 	{/if}
 {/each}
+
+<ToolIndicator item={activeItem} {colors} {pixelToWorld} />

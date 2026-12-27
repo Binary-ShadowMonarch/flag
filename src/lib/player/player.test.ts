@@ -164,4 +164,23 @@ describe('FlagPlayer fake-clock playback', () => {
 		expect(player.progress).toBe(1);
 		expect(player.active).toBe(false);
 	});
+
+	it('shows completed states on cadence without drawing under reduced motion', () => {
+		const player = new FlagPlayer(nepalFlag, { reducedMotion: true });
+		const clock = new FakeClock(player);
+		player.play();
+		expect(player.progress).toBe(1);
+		clock.advance(duration(0) - 10);
+		expect(player.stepIndex).toBe(0);
+		expect(player.progress).toBe(1);
+		expect(player.playing).toBe(true);
+		clock.advance(20 + duration(1) / 2);
+		expect(player.stepIndex).toBe(1);
+		expect(player.progress).toBe(1);
+		expect(player.playing).toBe(true);
+		clock.advance(100_000);
+		expect(player.playing).toBe(false);
+		expect(player.atEnd).toBe(true);
+		expect(player.progress).toBe(1);
+	});
 });

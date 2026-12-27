@@ -32,6 +32,7 @@ export class FlagPlayer {
 	tweening = $state(false);
 	speed = $state<PlayerSpeed>(1);
 	reducedMotion = $state(false);
+	private reducedHoldMs = 0;
 
 	constructor(flag: Flag, options: PlayerOptions = {}) {
 		this.flag = flag;
@@ -88,9 +89,13 @@ export class FlagPlayer {
 
 	setReducedMotion(value: boolean): void {
 		this.reducedMotion = value;
-		if (value && this.tweening) {
-			this.progress = 1;
-			this.tweening = false;
+		this.reducedHoldMs = 0;
+		if (value) {
+			if (this.tweening) {
+				this.progress = 1;
+				this.tweening = false;
+			}
+			if (this.playing) this.progress = 1;
 		}
 	}
 
@@ -105,6 +110,8 @@ export class FlagPlayer {
 			this.progress = 0;
 		}
 		this.tweening = false;
+		this.reducedHoldMs = 0;
+		if (this.reducedMotion) this.progress = 1;
 		this.playing = true;
 	}
 
@@ -120,8 +127,9 @@ export class FlagPlayer {
 
 	replay(): void {
 		this.stepIndex = 0;
-		this.progress = 0;
+		this.progress = this.reducedMotion ? 1 : 0;
 		this.tweening = false;
+		this.reducedHoldMs = 0;
 		this.playing = true;
 	}
 
@@ -134,9 +142,10 @@ export class FlagPlayer {
 		const next = this.clampStep(index);
 		const animate = options.animate ?? true;
 		this.stepIndex = next;
+		this.reducedHoldMs = 0;
 
 		if (this.playing) {
-			this.progress = 0;
+			this.progress = this.reducedMotion ? 1 : 0;
 			this.tweening = false;
 			return;
 		}
@@ -158,12 +167,14 @@ export class FlagPlayer {
 		this.progress = clamp01(progress);
 		this.playing = false;
 		this.tweening = false;
+		this.reducedHoldMs = 0;
 	}
 
 	seekProgress(progress: number): void {
 		this.progress = clamp01(progress);
 		this.playing = false;
 		this.tweening = false;
+		this.reducedHoldMs = 0;
 	}
 
 	/**
@@ -187,6 +198,28 @@ export class FlagPlayer {
 				this.tweening = false;
 			}
 			return true;
+		}
+
+		// Reduced motion swaps completed steps at their normal cadence instead of
+		// drawing them incrementally.
+		if (this.reducedMotion && this.playing) {
+			this.reducedHoldMs += remaining;
+			let changed = this.progress !== 1;
+			this.progress = 1;
+			let guard = 0;
+			while (this.playing && guard++ < 10_000) {
+				const duration = this.durationOfCurrent();
+				if (this.reducedHoldMs < duration) break;
+				this.reducedHoldMs -= duration;
+				changed = true;
+				if (!this.isLastStep) {
+					this.stepIndex += 1;
+				} else {
+					this.playing = false;
+					break;
+				}
+			}
+			return changed;
 		}
 
 		let guard = 0;

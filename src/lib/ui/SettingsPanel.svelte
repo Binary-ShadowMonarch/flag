@@ -11,6 +11,9 @@
 		showGuides = $bindable(true),
 		autoZoom = $bindable(false),
 		themeName = $bindable<ThemeName>('light'),
+		canDownloadPng = false,
+		onDownloadPng,
+		onDownloadSvg,
 		onClose
 	}: {
 		player: FlagPlayer;
@@ -18,6 +21,9 @@
 		showGuides?: boolean;
 		autoZoom?: boolean;
 		themeName?: ThemeName;
+		canDownloadPng?: boolean;
+		onDownloadPng: () => void;
+		onDownloadSvg: () => void;
 		onClose: () => void;
 	} = $props();
 
@@ -141,6 +147,33 @@
 				<span class="toggle-hint">{strings.settings.replayHint}</span>
 			</span>
 		</button>
+
+		<section class="group" aria-labelledby="export-label">
+			<h3 id="export-label">{strings.settings.exportTitle}</h3>
+			<div class="export-grid">
+				<button
+					type="button"
+					class="export-button"
+					disabled={!canDownloadPng}
+					title={canDownloadPng
+						? strings.settings.downloadPngHint
+						: strings.settings.pngUnavailable}
+					onclick={onDownloadPng}
+				>
+					<Icon name="download" size={18} />
+					<span>{strings.settings.downloadPng}</span>
+				</button>
+				<button
+					type="button"
+					class="export-button"
+					title={strings.settings.downloadSvgHint}
+					onclick={onDownloadSvg}
+				>
+					<Icon name="download" size={18} />
+					<span>{strings.settings.downloadSvg}</span>
+				</button>
+			</div>
+		</section>
 	</div>
 </div>
 
@@ -342,6 +375,37 @@
 		border-radius: 50%;
 		background: var(--accent-soft);
 		color: var(--accent-ink);
+	}
+
+	.export-grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 8px;
+	}
+
+	.export-button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 7px;
+		min-height: 46px;
+		padding: 0 10px;
+		border: 1px solid var(--line-strong);
+		border-radius: 11px;
+		background: var(--surface);
+		color: var(--ink);
+		font-size: 13px;
+		font-weight: 500;
+	}
+
+	.export-button:hover:not(:disabled) {
+		background: var(--accent-soft);
+		border-color: var(--accent);
+	}
+
+	.export-button:disabled {
+		cursor: not-allowed;
+		opacity: 0.5;
 	}
 
 	@media (prefers-reduced-motion: reduce) {

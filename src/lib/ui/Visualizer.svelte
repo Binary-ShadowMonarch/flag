@@ -8,6 +8,13 @@
 	import { stepIndexFromParam, stepParamFromIndex } from '../player/url';
 	import { buildTimeline } from '../player/timeline';
 	import FlagCanvas from '../render/FlagCanvas.svelte';
+	import { renderFlagSvg } from '../export/svg';
+	import {
+		canvasToPngBlob,
+		downloadBlob,
+		downloadTextFile,
+		exportFileName
+	} from '../export/download';
 	import AboutPanel from './AboutPanel.svelte';
 	import Dialog from './Dialog.svelte';
 	import Icon from './Icon.svelte';
@@ -36,6 +43,7 @@
 	let aboutOpen = $state(false);
 	let stepSheetOpen = $state(false);
 	let mounted = $state(false);
+	let canvasEl = $state<HTMLCanvasElement | null>(null);
 
 	const currentStep = $derived(flag.steps[player.stepIndex] ?? flag.steps[0]);
 	const canvasTheme = $derived(THEMES[themeName].canvas);
@@ -52,6 +60,30 @@
 
 	const goToStep = (index: number) => {
 		player.setStep(index);
+	};
+
+	const downloadPng = async () => {
+		if (!canvasEl) return;
+		const blob = await canvasToPngBlob(canvasEl);
+		if (blob) {
+			downloadBlob(exportFileName(flag.id, currentStep.clause, 'png'), blob);
+		}
+	};
+
+	const downloadSvg = () => {
+		const svg = renderFlagSvg(flag, player.stepIndex, player.progress, {
+			width: 1200,
+			box: autoZoom && currentStep.focus ? currentStep.focus : undefined,
+			background: canvasTheme.paper,
+			showLabels,
+			showGuides,
+			theme: canvasTheme
+		});
+		downloadTextFile(
+			exportFileName(flag.id, currentStep.clause, 'svg'),
+			svg,
+			'image/svg+xml;charset=utf-8'
+		);
 	};
 
 	const onKeydown = (event: KeyboardEvent) => {
@@ -214,6 +246,7 @@
 					{autoZoom}
 					theme={canvasTheme}
 					label={canvasLabel}
+					bind:canvas={canvasEl}
 				/>
 			</div>
 		</section>
@@ -241,6 +274,9 @@
 			bind:showGuides
 			bind:autoZoom
 			bind:themeName
+			canDownloadPng={canvasEl !== null}
+			onDownloadPng={downloadPng}
+			onDownloadSvg={downloadSvg}
 			onClose={() => (settingsOpen = false)}
 		/>
 	</Dialog>

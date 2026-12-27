@@ -1,56 +1,80 @@
-# sv
+# Flag of Nepal · Construction Visualizer
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+An interactive visualizer that builds the flag of Nepal through the 24 clauses of Schedule-1 of the Constitution of Nepal. Every point, arc, circle, polygon and fill is computed from the written definitions with no traced artwork. Each clause draws itself on a drafting-table canvas, explains its construction, and can be scrubbed, stepped, replayed or exported.
 
-## Creating a project
+Built with SvelteKit, Svelte 5 runes, TypeScript, Three.js and [Threlte](https://threlte.xyz), and deployed as a static site with `adapter-static`. There is no backend, database, authentication or CMS.
 
-If you're seeing this, you've probably already done this step. Congrats!
+## Quick start
 
-```sh
-# create a new project
-npx sv create my-app
-```
-
-To recreate this project with the same configuration:
+Requires Node.js and pnpm.
 
 ```sh
-# recreate this project
-pnpm dlx sv@1.11.0 create --template minimal --types ts --add prettier eslint tailwindcss="plugins:forms,typography" sveltekit-adapter="adapter:auto" vitest="usages:unit,component" ai-tools="ide:opencode+optInSkills:svelte-mcp-feedback" devtools="plugins:rolldown,vite,vitest,oxc" --install pnpm flags
+pnpm install
+pnpm dev
 ```
 
-## Adding features
-
-Add features to your project with `sv add`:
+Open the printed local URL. Production checks and build:
 
 ```sh
-npx sv add
+pnpm check   # svelte-check
+pnpm lint    # Prettier check + ESLint
+pnpm test    # Vitest (geometry, steps, player, SVG export, camera, boundaries)
+pnpm build   # static build in build/
+pnpm preview # serve the production build locally
 ```
 
-For example, to add Tailwind CSS:
+## Using the visualizer
 
-```sh
-npx sv add tailwindcss
+- **Play / pause:** Space, or the primary transport button.
+- **Step:** Left / Right arrows, the previous / next buttons, or pick a clause from the rail.
+- **Jump:** Home / End for the first / last clause.
+- **Scrub:** Drag the phase-segmented progress bar.
+- **Settings:** Playback speed (0.5×, 1×, 2×), point labels, construction guides, auto-zoom, light/dark appearance, replay, and export to PNG or SVG.
+- **Deep links:** `?step=13` opens clause 13. Out-of-range values are clamped and invalid values are ignored.
+- **Reduced motion:** With `prefers-reduced-motion: reduce`, steps switch instantly with no draw-on or camera-zoom animation.
+
+The PNG export reads the current canvas (including its current theme, labels, guides and view). The SVG export is generated from the same pure display list as the canvas and is self-contained with an optional paper background.
+
+## Architecture
+
+```
+src/lib/
+  geometry/   Vec2 helpers, line/circle intersections, arc sampling, polygon offset
+  flags/      Flag/Step/Primitive types, registry, and the Nepal definition
+    nepal/    computed construction, 24-step script, palette
+  player/     renderer-agnostic FlagPlayer state, pure frame() display list,
+              timeline helpers, URL step parsing
+  render/     Threlte scene (camera, strokes, fills, point markers, tool indicator)
+  export/     standalone SVG generator and browser download helpers
+  ui/         Visualizer shell, rail, card, transport, dialogs, themes, strings
+src/routes/   prerendered +page.svelte, global reset, self-hosted font faces
+static/       reference-flag.svg, Noto Sans fonts, robots.txt
 ```
 
-## Developing
+`geometry`, `flags` and `player` never import Three.js or Threlte. The renderer consumes only generic primitives from the display list, so a new flag is data plus a step script and an SVG export follows automatically.
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+### Geometry
 
-```sh
-npm run dev
+Section 4 of `PLAN.md` is the source of truth for the construction. `geometry/primitives.ts` provides the line-line, line-circle and circle-circle intersections, arc sampling and mitred polygon offset; `flags/nepal/construction.ts` derives every point and shape from those definitions (`AB = 1`, y-up, A at the origin). Golden values appear only in tests (tolerance `1e-5`), never in app code.
 
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
+The moon's eight-triangle phase is a named constant (`MOON_RAY_PHASE`), as required by the schedule's interpretive note. The finished flag is compared against `static/reference-flag.svg` by pixel-region sampling in `export/svg.test.ts`.
 
-## Building
+### Rendering
 
-To create a production version of your app:
+- Orthographic front-on camera fitted to `flag.bounds` (or the current step's `focus` when auto-zoom is enabled), with eased camera moves.
+- `Line2` / `LineGeometry` / `LineMaterial` strokes for constant pixel widths.
+- `ShapeGeometry` + `MeshBasicMaterial` (`toneMapped: false`) fills, ordered border → body → emblems.
+- `@threlte/extras` `Text` labels with the self-hosted Noto Sans font and a paper-coloured halo.
+- Render-on-demand (`renderMode="on-demand"`) with explicit `invalidate()` calls; no frames or tasks run while idle.
+- Device pixel ratio capped at 2.
+- A pen/compass tip and radius arm follow the currently drawn stroke.
+- Geometries and materials are disposed when primitives are replaced.
+- If WebGL is unavailable, the stage falls back to a static SVG of the current step plus a notice, while all text, controls and exports remain usable.
 
-```sh
-npm run build
-```
+## Privacy and hosting
 
-You can preview the production build with `npm run preview`.
+Everything is static. The site only fetches its own assets and uses `localStorage` for the theme preference. Build with `pnpm build` and serve `build/` from any static host; `200.html` is configured as the SPA fallback for adapter-static.
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+## Project checks
+
+Unit and integration tests cover the geometry specification, border ratio, step script, frame purity, fake-clock player timing, timeline scrubbing, URL parsing, SVG/reference comparison, camera fitting, export helpers and WebGL detection, plus an architecture test that enforces the rendering boundary.
