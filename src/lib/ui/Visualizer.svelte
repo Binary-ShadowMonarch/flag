@@ -10,6 +10,7 @@
 	import FlagCanvas from '../render/FlagCanvas.svelte';
 	import { renderFlagSvg } from '../export/svg';
 	import { flagFaviconHref } from '../render/favicon';
+	import type { CanvasPointInfo } from '../render/types';
 	import {
 		canvasToPngBlob,
 		downloadBlob,
@@ -18,6 +19,7 @@
 	} from '../export/download';
 	import AboutPanel from './AboutPanel.svelte';
 	import Dialog from './Dialog.svelte';
+	import FinalePanel from './FinalePanel.svelte';
 	import Icon from './Icon.svelte';
 	import SettingsPanel from './SettingsPanel.svelte';
 	import StepCard from './StepCard.svelte';
@@ -39,13 +41,24 @@
 
 	let showLabels = $state(true);
 	let showGuides = $state(true);
+	let showGhost = $state(true);
 	let autoZoom = $state(false);
+	let zoom = $state(1);
+	let pan = $state({ x: 0, y: 0 });
 	let themeName = $state<ThemeName>('light');
 	let settingsOpen = $state(false);
 	let aboutOpen = $state(false);
 	let stepSheetOpen = $state(false);
 	let mounted = $state(false);
 	let canvasEl = $state<HTMLCanvasElement | null>(null);
+	let highlightId = $state<string | null>(null);
+	let highlightLabel = $state<string | null>(null);
+	let canvasPoint = $state<CanvasPointInfo | null>(null);
+	let shareCopied = $state(false);
+	let finaleOpen = $state(false);
+	let sweepKey = $state(0);
+	let shareTimer: ReturnType<typeof setTimeout> | undefined;
+	let cardSwipe: { id: number; x: number; y: number } | null = null;
 
 	const currentStep = $derived(flag.steps[player.stepIndex] ?? flag.steps[0]);
 	const canvasTheme = $derived(themeCanvas(themeName, flag));
@@ -61,9 +74,59 @@
 			? strings.canvas.label(currentStep.clause, flag.steps.length, currentStep.title)
 			: flag.copy.title
 	);
+	const adoptedYear = $derived(flag.meta.adopted.slice(0, 4));
+	const ratioLabel = $derived.by(() => {
+		const format = (value: number) => {
+			if (!Number.isFinite(value)) return '—';
+			return Number.isInteger(value) ? String(value) : String(Number(value.toFixed(3)));
+		};
+		return `${format(flag.meta.ratio.w)}:${format(flag.meta.ratio.h)}`;
+	});
+	const provenanceLabel = $derived(strings.provenance[flag.meta.provenance]);
 
 	const goToStep = (index: number) => {
 		player.setStep(index);
+	};
+
+	const clampZoom = (value: number) => Math.min(8, Math.max(0.5, value));
+
+	const zoomBy = (factor: number) => {
+		zoom = clampZoom(zoom * factor);
+	};
+
+	const fitStage = () => {
+		zoom = 1;
+		pan = { x: 0, y: 0 };
+	};
+
+	const shareStep = async () => {
+		if (!browser) return;
+		const url = new URL(window.location.href);
+		url.searchParams.set('step', stepParamFromIndex(player.stepIndex));
+		const text = url.toString();
+		try {
+			await navigator.clipboard.writeText(text);
+			shareCopied = true;
+			if (shareTimer) clearTimeout(shareTimer);
+			shareTimer = setTimeout(() => (shareCopied = false), 1800);
+		} catch {
+			window.prompt(strings.header.share, text);
+		}
+	};
+
+	const onCardPointerDown = (event: PointerEvent) => {
+		if (event.pointerType !== 'touch') return;
+		cardSwipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
+	};
+
+	const onCardPointerUp = (event: PointerEvent) => {
+		if (!cardSwipe || cardSwipe.id !== event.pointerId) return;
+		const dx = event.clientX - cardSwipe.x;
+		const dy = event.clientY - cardSwipe.y;
+		cardSwipe = null;
+		if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+			goToStep(player.stepIndex + (dx < 0 ? 1 : -1));
+		}
 	};
 
 	const downloadPng = async () => {
@@ -81,6 +144,7 @@
 			background: canvasTheme.paper,
 			showLabels,
 			showGuides,
+			showGhost: showGhost && showGuides,
 			theme: canvasTheme
 		});
 		downloadTextFile(
@@ -144,10 +208,7 @@
 			// Storage can be unavailable in private or embedded contexts.
 		}
 
-		const requested = stepIndexFromParam(
-			new URL(window.location.href).searchParams.get('step'),
-			flag.steps.length
-		);
+		const requested = stepIndexFromParam(page.url.searchParams.get('step'), flag.steps.length);
 		if (requested !== null) {
 			player.seek(requested, 1);
 		} else if (motionQuery.matches) {
@@ -158,6 +219,7 @@
 		return () => {
 			motionQuery.removeEventListener('change', applyMotion);
 			window.removeEventListener('keydown', onKeydown);
+			if (shareTimer) clearTimeout(shareTimer);
 		};
 	});
 
@@ -186,10 +248,17 @@
 		}
 	});
 
-	// Record completion once the viewer actually reaches the finished flag.
+	// Record completion and open the finale once the viewer reaches the end.
+	let wasAtEnd = false;
 	$effect(() => {
-		if (!browser || !mounted || !player.atEnd) return;
-		markFlagCompleted(flag.id);
+		if (!browser || !mounted) return;
+		const atEnd = player.atEnd;
+		if (atEnd && !wasAtEnd) {
+			markFlagCompleted(flag.id);
+			sweepKey += 1;
+			finaleOpen = true;
+		}
+		wasAtEnd = atEnd;
 	});
 </script>
 
@@ -206,8 +275,26 @@
 			{/each}
 		</div>
 		<div class="brand">
-			<h1>{flag.copy.title}</h1>
-			<span class="brand-sub">{flag.copy.subtitle}</span>
+			<div class="brand-title-row">
+				<h1>{flag.copy.title}</h1>
+				<span class="ratio-chip" title={strings.identity.ratioLabel(ratioLabel)}>{ratioLabel}</span>
+				<span class="provenance-badge {flag.meta.provenance}">{provenanceLabel}</span>
+			</div>
+			<div class="brand-meta">
+				<span class="brand-sub">{flag.copy.subtitle}</span>
+				<span class="meta-sep" aria-hidden="true">·</span>
+				<span>{strings.identity.adopted(adoptedYear)}</span>
+				<span class="meta-sep" aria-hidden="true">·</span>
+				<a
+					class="source-link"
+					href={flag.meta.source.url}
+					target="_blank"
+					rel="noreferrer"
+					title={flag.meta.source.title}
+				>
+					{strings.identity.source}
+				</a>
+			</div>
 		</div>
 
 		<div class="header-actions">
@@ -219,6 +306,15 @@
 			>
 				<Icon name="grid" />
 			</a>
+			<button
+				type="button"
+				class={{ 'header-button': true, copied: shareCopied }}
+				aria-label={shareCopied ? strings.header.shareCopied : strings.header.share}
+				title={shareCopied ? strings.header.shareCopied : strings.header.share}
+				onclick={shareStep}
+			>
+				<Icon name={shareCopied ? 'check' : 'share'} />
+			</button>
 			<button
 				type="button"
 				class="steps-trigger"
@@ -261,30 +357,138 @@
 
 	<div class="workspace">
 		<aside class="rail-panel" aria-label={strings.rail.title}>
-			<StepRail {flag} stepIndex={player.stepIndex} onSelect={goToStep} />
+			<StepRail {flag} stepIndex={player.stepIndex} onSelect={goToStep} theme={canvasTheme} />
 		</aside>
 
-		<section class="stage-panel">
+		<section class="stage-panel" aria-label={strings.canvas.livePrefix}>
 			<div class="stage-frame" style={`view-transition-name: flag-preview-${flag.id}`}>
 				<FlagCanvas
 					{flag}
 					{player}
 					{showLabels}
 					{showGuides}
+					{showGhost}
 					{autoZoom}
 					theme={canvasTheme}
 					label={canvasLabel}
+					{highlightId}
+					{highlightLabel}
+					onPointHover={(info: CanvasPointInfo | null) => {
+						canvasPoint = info;
+					}}
+					onPointSelect={(stepIndex: number) => {
+						goToStep(stepIndex);
+						canvasPoint = null;
+					}}
+					onSwipe={(direction: 1 | -1) => {
+						goToStep(player.stepIndex + direction);
+					}}
+					bind:zoom
+					bind:pan
 					bind:canvas={canvasEl}
 				/>
+				{#if sweepKey > 0 && !player.reducedMotion}
+					{#key sweepKey}
+						<div class="finish-sweep" aria-hidden="true"></div>
+					{/key}
+				{/if}
 			</div>
+
+			<div class="stage-toolbar" role="toolbar" aria-label={strings.stage.toolbar}>
+				<button
+					type="button"
+					class="tool"
+					aria-label={strings.stage.zoomIn}
+					title={strings.stage.zoomIn}
+					onclick={() => zoomBy(1.25)}
+				>
+					<Icon name="zoom-in" size={18} />
+				</button>
+				<button
+					type="button"
+					class="tool"
+					aria-label={strings.stage.zoomOut}
+					title={strings.stage.zoomOut}
+					onclick={() => zoomBy(1 / 1.25)}
+				>
+					<Icon name="zoom-out" size={18} />
+				</button>
+				<button
+					type="button"
+					class="tool"
+					aria-label={strings.stage.fit}
+					title={strings.stage.fit}
+					onclick={fitStage}
+				>
+					<Icon name="fit" size={18} />
+				</button>
+				<span class="tool-divider" aria-hidden="true"></span>
+				<button
+					type="button"
+					class={{ tool: true, active: showLabels }}
+					aria-pressed={showLabels}
+					aria-label={strings.stage.labels}
+					title={strings.stage.labels}
+					onclick={() => (showLabels = !showLabels)}
+				>
+					<Icon name="label" size={18} />
+				</button>
+				<button
+					type="button"
+					class={{ tool: true, active: showGuides }}
+					aria-pressed={showGuides}
+					aria-label={strings.stage.guides}
+					title={strings.stage.guides}
+					onclick={() => (showGuides = !showGuides)}
+				>
+					<Icon name="guides" size={18} />
+				</button>
+				<button
+					type="button"
+					class={{ tool: true, active: showGhost }}
+					aria-pressed={showGhost}
+					aria-label={strings.stage.ghost}
+					title={strings.stage.ghost}
+					onclick={() => (showGhost = !showGhost)}
+				>
+					<Icon name="ghost" size={18} />
+				</button>
+			</div>
+
+			{#if canvasPoint}
+				<div class="point-tip" role="status">
+					<p class="point-tip-head">
+						<span class="point-chip-lg">{canvasPoint.label}</span>
+						{strings.stage.pointDefined(
+							flag.steps[canvasPoint.stepIndex].clause,
+							canvasPoint.title
+						)}
+					</p>
+					<p class="point-tip-body">{canvasPoint.explanation}</p>
+					<p class="point-tip-hint">{strings.stage.pointHint}</p>
+				</div>
+			{/if}
 		</section>
 
 		<aside
 			class="card-panel"
 			aria-label={strings.stepCard.stepOf(currentStep.clause, flag.steps.length)}
+			onpointerdown={onCardPointerDown}
+			onpointerup={onCardPointerUp}
+			onpointercancel={() => (cardSwipe = null)}
 		>
+			<div class="sheet-handle" aria-hidden="true"><span></span></div>
 			{#key currentStep.id}
-				<StepCard {flag} step={currentStep} />
+				<StepCard
+					{flag}
+					step={currentStep}
+					onHoverPrimitive={(id: string | null) => {
+						highlightId = id;
+					}}
+					onHoverLabel={(label: string | null) => {
+						highlightLabel = label;
+					}}
+				/>
 			{/key}
 		</aside>
 	</div>
@@ -294,6 +498,7 @@
 	</footer>
 
 	<div class="sr-only" aria-live="polite" aria-atomic="true">{liveText}</div>
+	<div class="sr-only" aria-live="polite">{shareCopied ? strings.header.shareCopied : ''}</div>
 
 	<Dialog bind:open={settingsOpen} labelledBy="settings-title">
 		<SettingsPanel
@@ -313,6 +518,10 @@
 		<AboutPanel {flag} onClose={() => (aboutOpen = false)} />
 	</Dialog>
 
+	<Dialog bind:open={finaleOpen} labelledBy="finale-title">
+		<FinalePanel {flag} onReplay={() => player.replay()} onClose={() => (finaleOpen = false)} />
+	</Dialog>
+
 	<Dialog bind:open={stepSheetOpen} labelledBy="steps-sheet-title" variant="sheet">
 		<div class="sheet-head">
 			<h2 id="steps-sheet-title">{strings.rail.title}</h2>
@@ -330,6 +539,7 @@
 			<StepRail
 				{flag}
 				stepIndex={player.stepIndex}
+				theme={canvasTheme}
 				onSelect={(index: number) => {
 					goToStep(index);
 					stepSheetOpen = false;
@@ -386,8 +596,16 @@
 
 	.brand {
 		display: flex;
-		align-items: baseline;
-		gap: 12px;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 2px;
+		min-width: 0;
+	}
+
+	.brand-title-row {
+		display: flex;
+		align-items: center;
+		gap: 8px;
 		min-width: 0;
 	}
 
@@ -399,17 +617,67 @@
 		white-space: nowrap;
 	}
 
-	.brand-sub {
-		padding-left: 12px;
-		border-left: 1px solid var(--line-strong);
-		font-size: 11px;
-		font-weight: 500;
-		letter-spacing: 0.1em;
+	.ratio-chip {
+		flex: none;
+		padding: 1px 6px;
+		border: 1px solid var(--line-strong);
+		border-radius: 6px;
+		background: var(--surface);
+		color: var(--ink-soft);
+		font-size: 10.5px;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.provenance-badge {
+		flex: none;
+		padding: 2px 7px;
+		border-radius: 999px;
+		background: var(--accent-soft);
+		color: var(--accent-ink);
+		font-size: 9px;
+		font-weight: 600;
+		letter-spacing: 0.07em;
 		text-transform: uppercase;
+		white-space: nowrap;
+	}
+
+	.provenance-badge.construction-sheet,
+	.provenance-badge.published {
+		border: 1px solid var(--line-strong);
+		background: var(--panel);
+		color: var(--ink-soft);
+	}
+
+	.brand-meta {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		min-width: 0;
+		font-size: 11px;
 		color: var(--ink-soft);
 		white-space: nowrap;
 		overflow: hidden;
+	}
+
+	.brand-sub {
+		font-size: 10.5px;
+		font-weight: 500;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		white-space: nowrap;
+		overflow: hidden;
 		text-overflow: ellipsis;
+	}
+
+	.meta-sep {
+		color: var(--dim);
+	}
+
+	.brand-meta .source-link {
+		color: var(--accent-ink);
+		text-decoration: underline;
+		text-underline-offset: 2px;
 	}
 
 	.header-actions {
@@ -491,7 +759,134 @@
 		background-position: -1px -1px;
 	}
 
+	.finish-sweep {
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		pointer-events: none;
+		overflow: hidden;
+	}
+
+	.finish-sweep::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(
+			115deg,
+			transparent 32%,
+			color-mix(in srgb, var(--accent) 30%, transparent) 48%,
+			transparent 64%
+		);
+		transform: translateX(-120%);
+		animation: finish-sweep 900ms ease-out forwards;
+	}
+
+	@keyframes finish-sweep {
+		to {
+			transform: translateX(120%);
+		}
+	}
+
+	.stage-toolbar {
+		position: absolute;
+		top: 26px;
+		right: 26px;
+		z-index: 3;
+		display: flex;
+		align-items: center;
+		gap: 2px;
+		padding: 3px;
+		border: 1px solid var(--line-strong);
+		border-radius: 11px;
+		background: var(--surface);
+		box-shadow: var(--shadow);
+	}
+
+	.tool {
+		display: inline-grid;
+		place-items: center;
+		width: 34px;
+		height: 34px;
+		padding: 0;
+		border: 1px solid transparent;
+		border-radius: 8px;
+		background: transparent;
+		color: var(--ink-soft);
+	}
+
+	.tool:hover {
+		background: var(--accent-soft);
+		color: var(--ink);
+	}
+
+	.tool.active {
+		border-color: var(--line);
+		background: var(--accent-soft);
+		color: var(--accent-ink);
+	}
+
+	.tool-divider {
+		width: 1px;
+		height: 22px;
+		margin: 0 3px;
+		background: var(--line-strong);
+	}
+
+	.point-tip {
+		position: absolute;
+		left: 28px;
+		bottom: 28px;
+		z-index: 4;
+		max-width: min(360px, calc(100% - 56px));
+		margin: 0;
+		padding: 10px 12px;
+		border: 1px solid var(--line-strong);
+		border-radius: 12px;
+		background: var(--surface);
+		color: var(--ink);
+		box-shadow: var(--shadow);
+		pointer-events: none;
+		font-size: 12.5px;
+		line-height: 1.5;
+	}
+
+	.point-tip-head {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin: 0 0 4px;
+		font-weight: 600;
+	}
+
+	.point-chip-lg {
+		display: inline-grid;
+		place-items: center;
+		min-width: 26px;
+		height: 26px;
+		padding: 0 6px;
+		border-radius: 7px;
+		background: var(--accent-soft);
+		color: var(--accent-ink);
+		font-size: 12px;
+		font-weight: 600;
+	}
+
+	.point-tip-body {
+		margin: 0;
+		color: var(--ink-soft);
+	}
+
+	.point-tip-hint {
+		margin: 6px 0 0;
+		font-size: 10px;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--dim);
+	}
+
 	.stage-frame {
+		position: relative;
 		width: 100%;
 		height: 100%;
 		overflow: hidden;
@@ -502,11 +897,17 @@
 	}
 
 	.card-panel {
+		position: relative;
+		touch-action: pan-y;
 		min-height: 0;
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		background: var(--panel-wash);
 		border-left: 1px solid var(--line);
+	}
+
+	.sheet-handle {
+		display: none;
 	}
 
 	.transport-dock {
@@ -551,19 +952,41 @@
 	@media (max-width: 899px) {
 		.topbar {
 			min-height: 56px;
-			padding: 6px 8px 6px 14px;
+			padding: 6px 6px 8px 12px;
 		}
 
 		h1 {
-			font-size: 1rem;
+			font-size: 0.98rem;
 		}
 
 		.brand-sub {
 			display: none;
 		}
 
+		.brand-meta {
+			font-size: 10px;
+			gap: 5px;
+		}
+
+		.meta-sep {
+			display: none;
+		}
+
+		.header-button,
+		.steps-trigger,
+		.sheet-close {
+			width: 38px;
+			height: 38px;
+		}
+
 		.steps-trigger {
 			display: inline-grid;
+			width: auto;
+			padding: 0 7px;
+		}
+
+		.steps-trigger span:not(.steps-count) {
+			display: none;
 		}
 
 		.workspace {
@@ -576,23 +999,75 @@
 		}
 
 		.stage-panel {
-			padding: 10px 12px;
+			padding: 8px 10px 18px;
 			border-bottom: 1px solid var(--line);
+		}
+
+		.stage-toolbar {
+			top: 14px;
+			right: 16px;
+			max-width: calc(100% - 32px);
+		}
+
+		.tool {
+			width: 32px;
+			height: 32px;
+		}
+
+		.point-tip {
+			left: 16px;
+			bottom: 24px;
+			max-width: calc(100% - 32px);
 		}
 
 		.card-panel {
 			border-left: 0;
+			border-radius: 18px 18px 0 0;
+			margin-top: -12px;
+			padding-top: 6px;
+			box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.26);
+			z-index: 2;
+		}
+
+		.sheet-handle {
+			display: flex;
+			justify-content: center;
+			padding: 2px 0 6px;
+		}
+
+		.sheet-handle span {
+			width: 38px;
+			height: 4px;
+			border-radius: 999px;
+			background: var(--line-strong);
+		}
+	}
+
+	@media (max-width: 599px) {
+		.ratio-chip,
+		.provenance-badge {
+			display: none;
+		}
+
+		.header-actions {
+			gap: 0;
+		}
+
+		.header-button,
+		.steps-trigger {
+			width: 40px;
+			height: 40px;
+		}
+
+		.steps-trigger {
+			padding: 0 6px;
+			gap: 4px;
 		}
 	}
 
 	@media (max-width: 520px) {
 		.brand-sub {
 			display: none;
-		}
-
-		.steps-trigger {
-			padding: 0 8px;
-			gap: 5px;
 		}
 	}
 
@@ -605,6 +1080,11 @@
 
 		.workspace {
 			grid-template-rows: 50dvh minmax(0, 1fr);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.app {
+			transition: none;
 		}
 	}
 </style>

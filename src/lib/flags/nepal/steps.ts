@@ -94,6 +94,117 @@ const sunFocus = (): Box =>
 const sourceNote =
 	'Constitution of Nepal, Schedule-1 (Relating to Article 5), Nepal Law Commission';
 
+const stepExtras: Record<string, Pick<Step, 'measures' | 'maths'>> = {
+	'step-1': {
+		measures: [{ label: 'Base AB', value: '1 unit' }],
+		maths: [{ label: 'AB', formula: 'base length', value: '1' }]
+	},
+	'step-2': {
+		measures: [
+			{ label: 'AC', value: '4/3 AB' },
+			{ label: 'AD', value: 'AB' }
+		],
+		maths: [
+			{ label: 'AC', formula: '4/3 AB', value: '4/3' },
+			{ label: 'AD', formula: 'AB', value: '1' }
+		]
+	},
+	'step-3': {
+		measures: [{ label: 'BE', value: 'AB' }],
+		maths: [{ label: 'BE', formula: 'AB', value: '1' }]
+	},
+	'step-4': {
+		measures: [{ label: 'FG', value: 'AB' }],
+		maths: [{ label: 'FG', formula: 'AB', value: '1' }]
+	},
+	'step-6': {
+		measures: [{ label: 'AH', value: '1/4 AB' }],
+		maths: [{ label: 'AH', formula: '1/4 AB', value: '0.25' }]
+	},
+	'step-7': {
+		measures: [{ label: 'J midpoint of CF', value: 'CJ = JF' }],
+		maths: [{ label: 'J', formula: '(C + F) / 2', value: 'midpoint' }]
+	},
+	'step-8': {
+		measures: [{ label: 'Point L', value: 'JK ∩ HI' }],
+		maths: [{ label: 'L', formula: 'JK ∩ HI' }]
+	},
+	'step-10': {
+		measures: [{ label: 'Point M', value: 'JG ∩ HI' }],
+		maths: [{ label: 'M', formula: 'JG ∩ HI' }]
+	},
+	'step-11': {
+		measures: [{ label: 'MN', value: 'distance from M to BD' }],
+		maths: [{ label: 'MN', formula: 'd(M, BD)' }]
+	},
+	'step-12': {
+		measures: [{ label: 'OM', value: 'parallel to AB' }],
+		maths: [{ label: 'O', formula: 'AC at level M' }]
+	},
+	'step-13': {
+		measures: [{ label: 'LP = LQ', value: 'LN' }],
+		maths: [{ label: 'LP, LQ', formula: 'radius LN', value: 'LN' }]
+	},
+	'step-14': {
+		measures: [{ label: 'MP = MQ', value: 'MQ' }],
+		maths: [{ label: 'MP, MQ', formula: 'radius MQ', value: 'MQ' }]
+	},
+	'step-15': {
+		measures: [
+			{ label: 'NR = NS', value: 'NM' },
+			{ label: 'Point T', value: 'RS ∩ HI' }
+		],
+		maths: [
+			{ label: 'R, S', formula: 'arc(N, NM) ∩ circle(L, LN)' },
+			{ label: 'T', formula: 'RS ∩ HI' }
+		]
+	},
+	'step-16': {
+		measures: [{ label: 'Radius TS', value: 'TS' }],
+		maths: [{ label: 'TS', formula: 'distance(T, S)', value: 'TS' }]
+	},
+	'step-17': {
+		measures: [{ label: 'Radius TM', value: 'TM' }],
+		maths: [{ label: 'TM', formula: 'distance(T, M)', value: 'TM' }]
+	},
+	'step-18': {
+		measures: [{ label: 'Moon rays', value: '8 equal triangles' }],
+		maths: [{ label: 'Ray base', formula: 'radius TM', value: 'TM' }]
+	},
+	'step-19': {
+		measures: [{ label: 'AU = UF', value: '1/2 AF' }],
+		maths: [{ label: 'U', formula: '(A + F) / 2', value: 'midpoint' }]
+	},
+	'step-20': {
+		measures: [
+			{ label: 'Point W', value: 'HI ∩ UV' },
+			{ label: 'Inner radius', value: 'MN' }
+		],
+		maths: [
+			{ label: 'W', formula: 'HI ∩ UV' },
+			{ label: 'r inner', formula: 'MN', value: 'MN' }
+		]
+	},
+	'step-21': {
+		measures: [{ label: 'Outer radius', value: 'LN' }],
+		maths: [{ label: 'r outer', formula: 'LN', value: 'LN' }]
+	},
+	'step-22': {
+		measures: [{ label: 'Sun rays', value: '12 rays at 30°' }],
+		maths: [{ label: 'Apex spacing', formula: '360° / 12', value: '30°' }]
+	},
+	'step-23': {
+		measures: [{ label: 'Border offset', value: 'TN' }],
+		maths: [{ label: 'Border width', formula: 'TN', value: 'TN' }]
+	},
+	'step-24': {
+		measures: [
+			{ label: 'Width : height', value: '1 : 1.219' },
+			{ label: 'Colours', value: 'Crimson · Blue · White' }
+		]
+	}
+};
+
 export const nepalSteps: Step[] = defineSteps(sourceNote, [
 	{
 		id: 'step-1',
@@ -525,4 +636,7 @@ export const nepalSteps: Step[] = defineSteps(sourceNote, [
 			'24. The finished flag is crimson with a blue border and white moon and sun. When flown, it is hoisted on a pole or hung from a rope along its left edge.',
 		durationMs: 2000
 	}
-]);
+]).map((step) => {
+	const extra = stepExtras[step.id];
+	return extra ? { ...step, ...extra } : step;
+});

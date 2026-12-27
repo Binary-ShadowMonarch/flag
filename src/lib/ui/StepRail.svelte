@@ -1,17 +1,33 @@
 <script lang="ts">
 	import type { Flag } from '../flags/types';
 	import { phaseLabel } from '../flags/phases';
+	import { renderFlagSvg } from '../export/svg';
+	import type { ThemeOverrides } from '../render/colors';
 	import { strings } from './strings';
 
 	let {
 		flag,
 		stepIndex,
-		onSelect
+		onSelect,
+		theme
 	}: {
 		flag: Flag;
 		stepIndex: number;
 		onSelect: (index: number) => void;
+		theme?: ThemeOverrides;
 	} = $props();
+
+	const thumbnails = $derived(
+		flag.steps.map((_, index) => {
+			const svg = renderFlagSvg(flag, index, 1, {
+				width: 300,
+				showLabels: false,
+				showGuides: true,
+				theme
+			});
+			return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+		})
+	);
 
 	type Group = {
 		phase: string;
@@ -58,6 +74,7 @@
 								aria-label={strings.rail.itemLabel(step.clause, step.title)}
 								onclick={() => onSelect(index)}
 							>
+								<img class="thumb" src={thumbnails[index]} alt="" draggable="false" />
 								<span class="num">{step.clause}</span>
 								<span class="label">{step.title}</span>
 							</button>
@@ -118,10 +135,10 @@
 	.rail-item {
 		display: flex;
 		align-items: center;
-		gap: 10px;
+		gap: 8px;
 		width: 100%;
 		min-height: 44px;
-		padding: 5px 10px 5px 12px;
+		padding: 4px 8px 4px 8px;
 		border: 0;
 		border-left: 3px solid transparent;
 		border-radius: 0 8px 8px 0;
@@ -142,12 +159,23 @@
 		color: var(--ink);
 	}
 
+	.thumb {
+		flex: none;
+		width: 46px;
+		height: 34px;
+		padding: 2px;
+		border: 1px solid var(--line);
+		border-radius: 5px;
+		background: var(--paper);
+		object-fit: contain;
+	}
+
 	.num {
 		flex: none;
 		display: grid;
 		place-items: center;
-		width: 25px;
-		height: 25px;
+		width: 23px;
+		height: 23px;
 		border: 1px solid var(--line-strong);
 		border-radius: 50%;
 		font-size: 11px;
@@ -163,8 +191,8 @@
 	}
 
 	.label {
-		font-size: 12.5px;
-		line-height: 1.3;
+		font-size: 12px;
+		line-height: 1.25;
 	}
 
 	@media (prefers-reduced-motion: reduce) {

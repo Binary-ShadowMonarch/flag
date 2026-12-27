@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeView, easeInOutCubic, lerpView, viewsEqual } from './camera';
+import { computeView, easeInOutCubic, lerpView, viewsEqual, zoomPanView } from './camera';
 
 const wide = { minX: -0.2, minY: -0.2, maxX: 1.2, maxY: 1.4 };
 
@@ -27,6 +27,17 @@ describe('camera view fitting and animation helpers', () => {
 		const mid = lerpView(a, b, 0.5);
 		expect(mid.centerX).toBeCloseTo((a.centerX + b.centerX) / 2, 9);
 		expect(mid.viewWidth).toBeCloseTo((a.viewWidth + b.viewWidth) / 2, 9);
+	});
+
+	it('applies zoom and pan to a fitted view and clamps zoom', () => {
+		const fitted = computeView(wide, 1000, 500);
+		const zoomed = zoomPanView(fitted, 2, { x: 0.1, y: -0.2 });
+		expect(zoomed.viewWidth).toBeCloseTo(fitted.viewWidth / 2, 9);
+		expect(zoomed.viewHeight).toBeCloseTo(fitted.viewHeight / 2, 9);
+		expect(zoomed.centerX).toBeCloseTo(fitted.centerX + 0.1, 9);
+		expect(zoomed.centerY).toBeCloseTo(fitted.centerY - 0.2, 9);
+		const clamped = zoomPanView(fitted, 999);
+		expect(clamped.viewWidth).toBeCloseTo(fitted.viewWidth / 8, 9);
 	});
 
 	it('clamps easing inputs and stays inside [0, 1]', () => {

@@ -13,4 +13,6 @@
 	<meta name="color-scheme" content="light dark" />
 </svelte:head>
 
-<Visualizer {flag} />
+{#key flag.id}
+	<Visualizer {flag} />
+{/key}

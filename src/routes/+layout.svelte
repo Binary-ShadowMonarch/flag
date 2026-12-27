@@ -2,6 +2,7 @@
 	import './layout.css';
 	import { browser } from '$app/env';
 	import { onNavigate } from '$app/navigation';
+	import CommandPalette from '../lib/ui/CommandPalette.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -22,3 +23,4 @@
 </script>
 
 {@render children()}
+<CommandPalette />

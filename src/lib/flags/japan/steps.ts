@@ -1,5 +1,13 @@
 import { vec } from '../../geometry/primitives';
-import { circle, defineSteps, fillPath, point, segment, type Timing } from '../step-builder';
+import {
+	circle,
+	defineSteps,
+	dimension,
+	fillPath,
+	point,
+	segment,
+	type Timing
+} from '../step-builder';
 import { japanConstruction as jc } from './construction';
 
 const C = jc.centre;
@@ -25,8 +33,8 @@ export const japanSteps = defineSteps(sourceNote, [
 			'Take the hoist height H as one unit. The Schedule makes the width 3/2 H, so the flag is three units wide for every two units high.',
 		officialText: ['一　寸法の割合及び日章の位置', '縦　横の三分の二'],
 		measures: [
-			{ label: 'Height', value: 'H' },
-			{ label: 'Width', value: '3/2 H' }
+			{ label: 'Height', value: 'H', targets: ['dim-height'] },
+			{ label: 'Width', value: '3/2 H', targets: ['dim-width'] }
 		],
 		maths: [{ label: 'Width', formula: '(3/2) H', value: '1.5 H' }],
 		adds: [
@@ -37,7 +45,13 @@ export const japanSteps = defineSteps(sourceNote, [
 			point('pt-C', corners.C, 'C', 'ne', { timing: { start: 0.5, end: 0.65 } }),
 			edge('field-top', corners.C, corners.D, { start: 0.55, end: 0.8 }),
 			point('pt-D', corners.D, 'D', 'nw', { timing: { start: 0.75, end: 0.9 } }),
-			edge('field-left', corners.D, corners.A, { start: 0.75, end: 1 })
+			edge('field-left', corners.D, corners.A, { start: 0.75, end: 1 }),
+			dimension('dim-width', corners.A, corners.B, '3/2 H', -0.14, {
+				timing: { start: 0.75, end: 1 }
+			}),
+			dimension('dim-height', corners.A, corners.D, 'H', 0.14, {
+				timing: { start: 0.75, end: 1 }
+			})
 		],
 		durationMs: 1600
 	},
@@ -50,8 +64,8 @@ export const japanSteps = defineSteps(sourceNote, [
 			'The sun is placed at the centre of the flag. Join the midpoints of opposite sides to find O at 3/4 H from the left and 1/2 H from the bottom.',
 		officialText: ['一　寸法の割合及び日章の位置', '日章　中心　旗の中心'],
 		measures: [
-			{ label: 'Centre from left', value: '3/4 H' },
-			{ label: 'Centre from bottom', value: '1/2 H' }
+			{ label: 'Centre from left', value: '3/4 H', targets: ['dim-centre-x'] },
+			{ label: 'Centre from bottom', value: '1/2 H', targets: ['dim-centre-y'] }
 		],
 		maths: [{ label: 'Centre O', formula: '(W/2, H/2)', value: '(3/4, 1/2) H' }],
 		adds: [
@@ -61,7 +75,13 @@ export const japanSteps = defineSteps(sourceNote, [
 			segment('mid-vertical', vec(C.x, 0), vec(C.x, jc.height), {
 				timing: { start: 0.2, end: 0.75 }
 			}),
-			point('pt-O', C, 'O', 'ne', { timing: { start: 0.65, end: 1 } })
+			point('pt-O', C, 'O', 'ne', { timing: { start: 0.65, end: 1 } }),
+			dimension('dim-centre-x', vec(0, C.y), C, '3/4 H', 0.16, {
+				timing: { start: 0.7, end: 1 }
+			}),
+			dimension('dim-centre-y', vec(C.x, 0), C, '1/2 H', 0.1, {
+				timing: { start: 0.7, end: 1 }
+			})
 		],
 		highlights: ['field-bottom', 'field-top'],
 		durationMs: 1600
@@ -74,7 +94,7 @@ export const japanSteps = defineSteps(sourceNote, [
 		explanation:
 			'The Schedule names the field 地 white. Fill the 3/2 H by H rectangle with white; this is the finished white ground.',
 		officialText: ['二　彩色', '地　白色'],
-		measures: [{ label: 'Field size', value: '3/2 H × H' }],
+		measures: [{ label: 'Field size', value: '3/2 H × H', targets: ['fill-field'] }],
 		adds: [fillPath('fill-field', jc.field, 'white', { layer: 20 })],
 		durationMs: 1200
 	},
@@ -87,8 +107,8 @@ export const japanSteps = defineSteps(sourceNote, [
 			'The sun is a circle whose diameter is 3/5 of the height, so its radius is 3/10 H. Draw it around the centre O.',
 		officialText: ['一　寸法の割合及び日章の位置', '日章　直径　縦の五分の三'],
 		measures: [
-			{ label: 'Diameter', value: '3/5 H' },
-			{ label: 'Radius', value: '3/10 H' }
+			{ label: 'Diameter', value: '3/5 H', targets: ['sun-circle'] },
+			{ label: 'Radius', value: '3/10 H', targets: ['sun-radius', 'dim-radius'] }
 		],
 		maths: [{ label: 'Radius', formula: '(1/2) × (3/5) H', value: '0.3 H' }],
 		adds: [
@@ -98,6 +118,9 @@ export const japanSteps = defineSteps(sourceNote, [
 			}),
 			segment('sun-radius', C, vec(C.x + jc.discRadius, C.y), {
 				timing: { start: 0.65, end: 1 }
+			}),
+			dimension('dim-radius', C, vec(C.x + jc.discRadius, C.y), '3/10 H', -0.26, {
+				timing: { start: 0.75, end: 1 }
 			})
 		],
 		highlights: ['pt-O'],
@@ -112,10 +135,20 @@ export const japanSteps = defineSteps(sourceNote, [
 			'The Schedule names the sun 日章 red. Fill the circle with red over the white ground to complete the Hinomaru.',
 		officialText: ['二　彩色', '日章　紅色'],
 		measures: [
-			{ label: 'Disc diameter', value: '3/5 H' },
-			{ label: 'Centre', value: '(3/4 H, 1/2 H)' }
+			{ label: 'Disc diameter', value: '3/5 H', targets: ['dim-diameter'] },
+			{ label: 'Centre', value: '(3/4 H, 1/2 H)', targets: ['pt-O'] }
 		],
-		adds: [fillPath('fill-sun', jc.disc, 'red', { layer: 30 })],
+		adds: [
+			fillPath('fill-sun', jc.disc, 'red', { layer: 30 }),
+			dimension(
+				'dim-diameter',
+				vec(C.x - jc.discRadius, C.y),
+				vec(C.x + jc.discRadius, C.y),
+				'3/5 H',
+				0.34,
+				{ timing: { start: 0.1, end: 0.8 } }
+			)
+		],
 		highlights: ['sun-circle'],
 		durationMs: 1400
 	},

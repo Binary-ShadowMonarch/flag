@@ -10,7 +10,14 @@ export const strings = {
 		toDark: 'Switch to dark theme',
 		toLight: 'Switch to light theme',
 		openSteps: 'Open step list',
-		gallery: 'All flags'
+		gallery: 'All flags',
+		share: 'Copy link to this step',
+		shareCopied: 'Link copied'
+	},
+	identity: {
+		adopted: (year: string) => `Adopted ${year}`,
+		ratioLabel: (ratio: string) => `Ratio ${ratio}`,
+		source: 'Source'
 	},
 	gallery: {
 		title: 'Flag Construction Visualizer',
@@ -19,7 +26,25 @@ export const strings = {
 		openFlag: (title: string) => `Open ${title} construction`,
 		completed: 'Completed',
 		difficulty: (level: number) => `Difficulty ${level} of 3`,
-		steps: (count: number) => (count === 1 ? '1 step' : `${count} steps`)
+		steps: (count: number) => (count === 1 ? '1 step' : `${count} steps`),
+		searchLabel: 'Search flags',
+		searchPlaceholder: 'Search flags, countries or laws',
+		regionLabel: 'Region',
+		allRegions: 'All regions',
+		regions: {
+			asia: 'Asia',
+			europe: 'Europe',
+			africa: 'Africa',
+			americas: 'Americas',
+			oceania: 'Oceania'
+		},
+		difficultyLabel: 'Difficulty',
+		allDifficulties: 'Any difficulty',
+		sortLabel: 'Sort',
+		sortAlphabetical: 'A–Z',
+		sortDifficulty: 'Difficulty',
+		results: (count: number) => (count === 1 ? '1 flag' : `${count} flags`),
+		noResults: 'No flags match those filters.'
 	},
 	provenance: {
 		law: 'Law',
@@ -39,7 +64,18 @@ export const strings = {
 		highlights: 'Highlights',
 		officialText: 'Official text',
 		source: 'Source',
-		explainer: 'Explainer'
+		explainer: 'Explainer',
+		tabsLabel: 'Step details',
+		tabs: {
+			explain: 'Explain',
+			official: 'Official text',
+			maths: 'Maths'
+		},
+		highlightPoint: (label: string) => `Highlight point ${label} on the canvas`,
+		noOfficialText:
+			'This step adds no new clause; it explains the finished flag using the source above.',
+		noMaths: 'No new formula is introduced in this step.',
+		mathsNote: 'Values are in units of the flag’s base length, as defined in the source.'
 	},
 	transport: {
 		replay: 'Replay from start',
@@ -50,6 +86,43 @@ export const strings = {
 		progress: 'Construction progress',
 		progressValue: (clause: number, total: number, percent: number) =>
 			`Step ${clause} of ${total}, ${percent}% complete`
+	},
+	stage: {
+		toolbar: 'Stage view',
+		zoomIn: 'Zoom in',
+		zoomOut: 'Zoom out',
+		fit: 'Fit flag to stage',
+		labels: 'Point labels',
+		guides: 'Construction guides',
+		ghost: 'Finished flag silhouette',
+		pointHint: 'Click to jump to this step',
+		pointDefined: (clause: number, title: string) => `Defined in step ${clause}: ${title}`
+	},
+	finale: {
+		title: 'Construction complete',
+		subtitle: (title: string) => `You have drawn the ${title}.`,
+		colours: 'Colours',
+		proportions: 'Proportions',
+		adopted: 'Adopted',
+		facts: 'Notes',
+		replay: 'Replay',
+		nextFlag: 'Next flag',
+		close: 'Close summary',
+		swatchSources: {
+			law: 'Named in law',
+			regulation: 'Named in regulation',
+			approximate: 'Approximate value'
+		}
+	},
+	commandPalette: {
+		title: 'Jump to a flag or step',
+		placeholder: 'Search flags and steps…',
+		flags: 'Flags',
+		steps: 'Steps',
+		empty: 'No matching flags or steps.',
+		loading: 'Loading steps…',
+		close: 'Close command palette',
+		openKey: 'Ctrl/Cmd + K'
 	},
 	settings: {
 		title: 'Settings',
@@ -84,7 +157,7 @@ export const strings = {
 		sourceLabel: 'Source',
 		controlsTitle: 'Controls',
 		controlsText:
-			'Use Space to play or pause, the left and right arrows to step through clauses, and Home or End to jump to the start or finish. The progress bar can be scrubbed, and the address bar keeps the current clause in ?step=.'
+			'Use Space to play or pause, the left and right arrows to step through clauses, and Home or End to jump to the start or finish. The progress bar can be scrubbed, and the address bar keeps the current clause in ?step=. Press Ctrl/Cmd + K to jump to any flag or step.'
 	},
 	canvas: {
 		label: (clause: number, total: number, title: string) =>

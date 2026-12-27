@@ -38,6 +38,21 @@ export const computeView = (
 	};
 };
 
+/** Apply user zoom and pan on top of the fitted view. */
+export const zoomPanView = (
+	view: View,
+	zoom = 1,
+	pan: { x: number; y: number } = { x: 0, y: 0 }
+): View => {
+	const safeZoom = Number.isFinite(zoom) ? Math.min(8, Math.max(0.5, zoom)) : 1;
+	return {
+		centerX: view.centerX + (Number.isFinite(pan.x) ? pan.x : 0),
+		centerY: view.centerY + (Number.isFinite(pan.y) ? pan.y : 0),
+		viewWidth: view.viewWidth / safeZoom,
+		viewHeight: view.viewHeight / safeZoom
+	};
+};
+
 /** Smooth acceleration and deceleration for camera moves. */
 export const easeInOutCubic = (t: number): number => {
 	const clamped = Math.min(1, Math.max(0, t));

@@ -1,12 +1,14 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import type { FlagIndexEntry, Provenance } from '../flags/types';
+	import { onDestroy, onMount } from 'svelte';
+	import type { FlagIndexEntry, Provenance, Region } from '../flags/types';
+	import { load } from '../flags/registry';
+	import { buildTimeline, locateTime } from '../player/timeline';
 	import { readCompletedFlags } from '../progress';
 	import FlagPreview from './FlagPreview.svelte';
 	import Icon from './Icon.svelte';
 	import { previewFaviconHref } from '../render/preview';
 	import { strings } from './strings';
-	import { accentStyle, themeStyle, themeTokens, type ThemeName } from './theme';
+	import { accentStyle, themeCanvas, themeStyle, themeTokens, type ThemeName } from './theme';
 
 	let { entries }: { entries: FlagIndexEntry[] } = $props();
 
@@ -39,6 +41,93 @@
 		}
 	};
 
+	const regions: Region[] = ['asia', 'europe', 'africa', 'americas', 'oceania'];
+	let query = $state('');
+	let region = $state<'all' | Region>('all');
+	let difficulty = $state<'all' | 1 | 2 | 3>('all');
+	let sort = $state<'alphabetical' | 'difficulty'>('alphabetical');
+
+	const filteredEntries = $derived.by(() => {
+		const needle = query.trim().toLowerCase();
+		const list = entries.filter((entry) => {
+			if (region !== 'all' && entry.meta.region !== region) return false;
+			if (difficulty !== 'all' && entry.meta.difficulty !== difficulty) return false;
+			if (!needle) return true;
+			const haystack = [
+				entry.title,
+				entry.subtitle,
+				entry.meta.country,
+				entry.meta.officialName,
+				entry.meta.source.title
+			]
+				.join(' ')
+				.toLowerCase();
+			return haystack.includes(needle);
+		});
+		return [...list].sort((a, b) => {
+			if (sort === 'difficulty' && a.meta.difficulty !== b.meta.difficulty) {
+				return a.meta.difficulty - b.meta.difficulty;
+			}
+			return a.title.localeCompare(b.title);
+		});
+	});
+
+	let hoveredId = $state<string | null>(null);
+	let hoverSvg = $state<string | null>(null);
+	let hoverFrame = 0;
+	let hoverToken = 0;
+
+	const cancelHoverFrame = () => {
+		if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(hoverFrame);
+	};
+
+	const stopHoverPreview = () => {
+		hoverToken++;
+		cancelHoverFrame();
+		hoveredId = null;
+		hoverSvg = null;
+	};
+
+	const startHoverPreview = async (entry: FlagIndexEntry) => {
+		if (typeof window === 'undefined') return;
+		if (!window.matchMedia('(hover: hover)').matches) return;
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		stopHoverPreview();
+		const token = hoverToken;
+		hoveredId = entry.id;
+		const flag = await load(entry.id);
+		if (!flag || token !== hoverToken) return;
+		const timeline = buildTimeline(flag);
+		const duration = Math.min(2000, timeline.totalMs);
+		if (duration <= 0) return;
+		const { renderFlagSvg } = await import('../export/svg');
+		if (token !== hoverToken) return;
+		const started = performance.now();
+		let lastPaint = 0;
+		const paint = (now: number) => {
+			if (token !== hoverToken) return;
+			if (now - lastPaint >= 33) {
+				lastPaint = now;
+				const elapsed = (now - started) % duration;
+				const position = locateTime(timeline, elapsed);
+				const svg = renderFlagSvg(flag, position.stepIndex, position.progress, {
+					width: 320,
+					showLabels: false,
+					showGuides: true,
+					showGhost: true,
+					theme: themeCanvas(themeName, entry)
+				});
+				hoverSvg = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+			}
+			hoverFrame = requestAnimationFrame(paint);
+		};
+		hoverFrame = requestAnimationFrame(paint);
+	};
+
+	onDestroy(() => {
+		cancelHoverFrame();
+	});
+
 	const provenanceLabel = (value: Provenance) => strings.provenance[value];
 	const metaThemeColor = $derived(themeTokens(themeName)['--panel']);
 	const faviconHref = $derived(
@@ -70,16 +159,64 @@
 		</button>
 	</header>
 
+	<div class="filters" role="search" aria-label={strings.gallery.searchLabel}>
+		<label class="search-field">
+			<span class="sr-only">{strings.gallery.searchLabel}</span>
+			<Icon name="search" size={17} />
+			<input
+				type="search"
+				bind:value={query}
+				placeholder={strings.gallery.searchPlaceholder}
+				autocomplete="off"
+			/>
+		</label>
+		<label class="select-field">
+			<span>{strings.gallery.regionLabel}</span>
+			<select bind:value={region}>
+				<option value="all">{strings.gallery.allRegions}</option>
+				{#each regions as item (item)}
+					<option value={item}>{strings.gallery.regions[item]}</option>
+				{/each}
+			</select>
+		</label>
+		<label class="select-field">
+			<span>{strings.gallery.difficultyLabel}</span>
+			<select bind:value={difficulty}>
+				<option value="all">{strings.gallery.allDifficulties}</option>
+				<option value={1}>1 / 3</option>
+				<option value={2}>2 / 3</option>
+				<option value={3}>3 / 3</option>
+			</select>
+		</label>
+		<label class="select-field">
+			<span>{strings.gallery.sortLabel}</span>
+			<select bind:value={sort}>
+				<option value="alphabetical">{strings.gallery.sortAlphabetical}</option>
+				<option value="difficulty">{strings.gallery.sortDifficulty}</option>
+			</select>
+		</label>
+		<span class="result-count" aria-live="polite">
+			{strings.gallery.results(filteredEntries.length)}
+		</span>
+	</div>
 	<section class="grid" aria-label={strings.gallery.title}>
-		{#each entries as entry (entry.id)}
+		{#each filteredEntries as entry (entry.id)}
 			<a
 				class="card"
 				href={`/flags/${entry.id}`}
 				aria-label={strings.gallery.openFlag(entry.title)}
 				style={accentStyle(themeName, entry)}
+				onpointerenter={() => startHoverPreview(entry)}
+				onpointerleave={stopHoverPreview}
+				onfocus={() => startHoverPreview(entry)}
+				onblur={stopHoverPreview}
 			>
 				<div class="preview" style={`view-transition-name: flag-preview-${entry.id}`}>
-					<FlagPreview preview={entry.preview} palette={entry.palette} />
+					{#if hoveredId === entry.id && hoverSvg}
+						<img class="flag-preview hover-preview" src={hoverSvg} alt="" draggable="false" />
+					{:else}
+						<FlagPreview preview={entry.preview} palette={entry.palette} />
+					{/if}
 					{#if mounted && completed.includes(entry.id)}
 						<span
 							class="done"
@@ -117,6 +254,9 @@
 				</div>
 			</a>
 		{/each}
+		{#if filteredEntries.length === 0}
+			<p class="no-results">{strings.gallery.noResults}</p>
+		{/if}
 	</section>
 </main>
 
@@ -182,6 +322,81 @@
 		background: var(--accent-soft);
 	}
 
+	.filters {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		gap: 10px 12px;
+		max-width: 1180px;
+		margin: 0 auto 22px;
+	}
+
+	.search-field {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		flex: 1 1 260px;
+		min-height: 42px;
+		padding: 0 12px;
+		border: 1px solid var(--line-strong);
+		border-radius: 10px;
+		background: var(--surface);
+		color: var(--ink-soft);
+	}
+
+	.search-field input {
+		width: 100%;
+		min-width: 0;
+		padding: 8px 0;
+		border: 0;
+		outline: none;
+		background: transparent;
+		color: var(--ink);
+		font-size: 13px;
+	}
+
+	.search-field:focus-within {
+		outline: 2px solid var(--accent-ring);
+		outline-offset: 1px;
+	}
+
+	.select-field {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		font-size: 10.5px;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--ink-soft);
+	}
+
+	.select-field select {
+		min-height: 42px;
+		padding: 6px 28px 6px 10px;
+		border: 1px solid var(--line-strong);
+		border-radius: 10px;
+		background: var(--surface);
+		color: var(--ink);
+		font-size: 13px;
+		letter-spacing: 0;
+		text-transform: none;
+	}
+
+	.result-count {
+		margin-left: auto;
+		padding-bottom: 10px;
+		font-size: 12px;
+		color: var(--ink-soft);
+		white-space: nowrap;
+	}
+
+	.no-results {
+		grid-column: 1 / -1;
+		margin: 18px 0;
+		color: var(--ink-soft);
+	}
+
 	.grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
@@ -234,12 +449,14 @@
 		background: var(--panel-wash);
 	}
 
-	.preview :global(.flag-preview) {
+	.preview :global(.flag-preview),
+	.hover-preview {
 		display: block;
 		width: 100%;
 		height: 100%;
 		min-height: 0;
 		max-height: 150px;
+		object-fit: contain;
 		filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.14));
 	}
 
@@ -364,6 +581,19 @@
 
 		.gallery-head {
 			margin-bottom: 18px;
+		}
+
+		.filters {
+			margin-bottom: 16px;
+		}
+
+		.select-field {
+			flex: 1 1 130px;
+		}
+
+		.result-count {
+			margin-left: 0;
+			padding-bottom: 0;
 		}
 
 		.grid {

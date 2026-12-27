@@ -1,4 +1,10 @@
-import { expandBox, samplePath, type Box, type Vec2 } from '../geometry/primitives';
+import {
+	expandBox,
+	partialPolyline,
+	samplePath,
+	type Box,
+	type Vec2
+} from '../geometry/primitives';
 import { frame } from '../player/frame';
 import type { DisplayItem } from '../player/types-public';
 import type { Flag, Shape } from '../flags/types';
@@ -11,7 +17,7 @@ import {
 	strokeWidth,
 	type ThemeOverrides
 } from '../render/colors';
-import { strokePolyline, type StrokeShape } from '../render/geometry';
+import { dimensionLayout, strokePolyline, type StrokeShape } from '../render/geometry';
 
 export type SvgOptions = {
 	/** Output width in CSS pixels. Height follows the view box aspect unless set. */
@@ -23,6 +29,7 @@ export type SvgOptions = {
 	background?: string;
 	showLabels?: boolean;
 	showGuides?: boolean;
+	showGhost?: boolean;
 	theme?: ThemeOverrides;
 };
 
@@ -108,6 +115,30 @@ export const renderFlagSvg = (
 		);
 	}
 
+	const showGhost = options.showGhost ?? options.showGuides !== false;
+	const lastStepIndex = flag.steps.length - 1;
+	const isComplete = stepIndex >= lastStepIndex && progress >= 1;
+	if (showGhost && options.showGuides !== false && !isComplete) {
+		const ghostFills = frame(flag, lastStepIndex, 1)
+			.filter((item) => item.shape.kind === 'fill')
+			.sort((a, b) => {
+				const layerA = a.shape.kind === 'fill' ? (a.shape.layer ?? 20) : 20;
+				const layerB = b.shape.kind === 'fill' ? (b.shape.layer ?? 20) : 20;
+				return layerA - layerB;
+			});
+		for (const item of ghostFills) {
+			if (item.shape.kind !== 'fill') continue;
+			const points = samplePath(item.shape.path).map(coord);
+			if (points.length < 3) continue;
+			parts.push(
+				`<path d="M ${points[0]}${points
+					.slice(1)
+					.map((p) => ` L ${p}`)
+					.join('')} Z" fill="${colors.ink}" fill-opacity="0.06"/>`
+			);
+		}
+	}
+
 	for (const item of ordered) {
 		const shape = item.shape;
 
@@ -145,7 +176,27 @@ export const renderFlagSvg = (
 			continue;
 		}
 
-		if (shape.kind === 'dimension') continue;
+		if (shape.kind === 'dimension') {
+			const layout = dimensionLayout(shape);
+			const points = partialPolyline(layout.points, item.progress).map(coord);
+			if (points.length >= 2) {
+				parts.push(
+					`<path d="M ${points[0]}${points
+						.slice(1)
+						.map((p) => ` L ${p}`)
+						.join(
+							''
+						)}" fill="none" stroke="${strokeColor(item, colors)}" stroke-width="${(strokeWidth(item) * ui).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round" opacity="${item.opacity.toFixed(3)}"/>`
+				);
+			}
+			if (options.showLabels !== false && item.labelOpacity > 0.01) {
+				const at = project(layout.labelAt);
+				parts.push(
+					`<text x="${at.x.toFixed(2)}" y="${at.y.toFixed(2)}" font-family="Noto Sans, sans-serif" font-size="${(12 * ui).toFixed(2)}" font-weight="600" fill="${labelColor(item, colors)}" fill-opacity="${(item.labelOpacity * item.opacity).toFixed(3)}" stroke="${colors.paper}" stroke-width="${(3 * ui).toFixed(2)}" stroke-opacity="${(item.labelOpacity * item.opacity).toFixed(3)}" paint-order="stroke" text-anchor="middle" dominant-baseline="auto">${escapeXml(shape.label)}</text>`
+				);
+			}
+			continue;
+		}
 
 		const strokeShape: StrokeShape = shape;
 		const points = strokePolyline(strokeShape, item.progress).map(coord);

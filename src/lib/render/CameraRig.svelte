@@ -3,15 +3,28 @@
 	import { fromStore } from 'svelte/store';
 	import type { OrthographicCamera } from 'three';
 	import type { Box } from '../geometry/primitives';
-	import { computeView, easeInOutCubic, lerpView, viewsEqual, type View } from './camera';
+	import {
+		computeView,
+		easeInOutCubic,
+		lerpView,
+		viewsEqual,
+		zoomPanView,
+		type View
+	} from './camera';
 
 	let {
 		box,
 		reducedMotion = false,
+		zoom = 1,
+		pan = { x: 0, y: 0 },
+		instantCamera = false,
 		pixelToWorld = $bindable(0)
 	}: {
 		box: Box;
 		reducedMotion?: boolean;
+		zoom?: number;
+		pan?: { x: number; y: number };
+		instantCamera?: boolean;
 		pixelToWorld?: number;
 	} = $props();
 
@@ -20,7 +33,9 @@
 	const { size, invalidate } = useThrelte();
 	const dims = fromStore(size);
 
-	const target = $derived(computeView(box, dims.current.width, dims.current.height));
+	const target = $derived(
+		zoomPanView(computeView(box, dims.current.width, dims.current.height), zoom, pan)
+	);
 
 	let cam = $state<OrthographicCamera>();
 
@@ -50,7 +65,7 @@
 		const next = target;
 		const width = dims.current.width;
 		const height = dims.current.height;
-		const reduced = reducedMotion;
+		const reduced = reducedMotion || instantCamera;
 		if (!cam || width <= 0 || height <= 0) return;
 
 		// Resize snapping keeps the drawing responsive while the window is dragged.
