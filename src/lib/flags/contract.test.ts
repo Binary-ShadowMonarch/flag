@@ -115,6 +115,29 @@ describe('flag registry contract', () => {
 			expect(flag!.palette).toEqual(entry.palette);
 			expect(flag!.phases).toEqual(entry.phases);
 			expect(flag!.meta).toEqual(entry.meta);
+
+			// The lightweight gallery preview must match the real final display
+			// list exactly, in layer order, so it can never drift from the flag.
+			expect(entry.preview.bounds).toEqual(flag!.bounds);
+			const finalFills = frame(flag!, flag!.steps.length - 1, 1)
+				.filter((item) => item.shape.kind === 'fill')
+				.map((item, index) => ({
+					index,
+					fill: {
+						path: item.shape.kind === 'fill' ? item.shape.path : [],
+						color: item.shape.kind === 'fill' ? item.shape.color : '',
+						layer: item.shape.kind === 'fill' ? (item.shape.layer ?? 20) : 20
+					}
+				}))
+				.sort((a, b) => a.fill.layer - b.fill.layer || a.index - b.index)
+				.map(({ fill }) => fill);
+			expect(
+				entry.preview.fills.map((fill) => ({
+					path: fill.path,
+					color: fill.color,
+					layer: fill.layer ?? 20
+				}))
+			).toEqual(finalFills);
 		}
 		expect(await load('does-not-exist')).toBeUndefined();
 	});

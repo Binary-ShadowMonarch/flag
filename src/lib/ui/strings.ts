@@ -9,7 +9,23 @@ export const strings = {
 		settings: 'Settings',
 		toDark: 'Switch to dark theme',
 		toLight: 'Switch to light theme',
-		openSteps: 'Open step list'
+		openSteps: 'Open step list',
+		gallery: 'All flags'
+	},
+	gallery: {
+		title: 'Flag Construction Visualizer',
+		subtitle:
+			'Build each flag step by step from the clauses and schedules of its primary legal or regulatory source.',
+		openFlag: (title: string) => `Open ${title} construction`,
+		completed: 'Completed',
+		difficulty: (level: number) => `Difficulty ${level} of 3`,
+		steps: (count: number) => (count === 1 ? '1 step' : `${count} steps`)
+	},
+	provenance: {
+		law: 'Law',
+		regulation: 'Regulation',
+		'construction-sheet': 'Construction sheet',
+		published: 'Published proportions'
 	},
 	rail: {
 		title: 'Steps',

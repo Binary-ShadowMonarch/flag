@@ -116,6 +116,18 @@ export type Flag = {
 	steps: Step[];
 };
 
+export type FlagPreviewFill = {
+	path: PathCommand[];
+	/** Palette key used by the final display item. */
+	color: string;
+	layer?: number;
+};
+
+export type FlagPreview = {
+	bounds: Box;
+	fills: FlagPreviewFill[];
+};
+
 export type FlagIndexEntry = {
 	id: string;
 	meta: FlagMeta;
@@ -125,6 +137,8 @@ export type FlagIndexEntry = {
 	title: string;
 	subtitle: string;
 	stepCount: number;
+	/** Small final-state drawing so the gallery can preview without loading the flag. */
+	preview: FlagPreview;
 };
 
 export interface FlagRepository {

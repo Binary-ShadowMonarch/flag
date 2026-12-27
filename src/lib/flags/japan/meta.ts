@@ -1,6 +1,7 @@
 import type { FlagBrand, FlagIndexEntry, FlagMeta } from '../types';
 import { japanCopy } from './copy';
 import { JAPAN_PALETTE } from './palette';
+import { japanPreview } from './preview';
 
 export const japanMeta: FlagMeta = {
 	country: 'Japan',
@@ -29,7 +30,8 @@ export const japanIndex: FlagIndexEntry = {
 	phases: japanCopy.phases,
 	title: japanCopy.title,
 	subtitle: japanCopy.subtitle,
-	stepCount: 6
+	stepCount: 6,
+	preview: japanPreview
 };
 
 export const flagIndex = japanIndex;

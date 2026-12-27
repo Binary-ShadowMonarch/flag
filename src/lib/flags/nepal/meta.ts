@@ -1,6 +1,7 @@
 import type { FlagBrand, FlagIndexEntry, FlagMeta } from '../types';
 import { nepalCopy } from './copy';
 import { NEPAL_PALETTE } from './palette';
+import { nepalPreview } from './preview';
 
 export const nepalMeta: FlagMeta = {
 	country: 'Nepal',
@@ -29,7 +30,8 @@ export const nepalIndex: FlagIndexEntry = {
 	phases: nepalCopy.phases,
 	title: nepalCopy.title,
 	subtitle: nepalCopy.subtitle,
-	stepCount: 24
+	stepCount: 24,
+	preview: nepalPreview
 };
 
 export const flagIndex = nepalIndex;

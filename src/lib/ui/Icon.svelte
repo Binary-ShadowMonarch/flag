@@ -11,6 +11,8 @@
 		| 'dark'
 		| 'close'
 		| 'list'
+		| 'grid'
+		| 'check'
 		| 'chevron-down'
 		| 'download';
 
@@ -63,6 +65,13 @@
 		<circle cx="4" cy="6" r="1" fill="currentColor" stroke="none" />
 		<circle cx="4" cy="12" r="1" fill="currentColor" stroke="none" />
 		<circle cx="4" cy="18" r="1" fill="currentColor" stroke="none" />
+	{:else if name === 'grid'}
+		<rect x="4" y="4" width="6.5" height="6.5" rx="1.2" />
+		<rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2" />
+		<rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2" />
+		<rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2" />
+	{:else if name === 'check'}
+		<path d="m5 12.5 4.5 4.5L19 7.5" />
 	{:else if name === 'chevron-down'}
 		<path d="m6 9 6 6 6-6" />
 	{:else if name === 'download'}

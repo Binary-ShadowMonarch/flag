@@ -22,6 +22,7 @@
 	import StepCard from './StepCard.svelte';
 	import StepRail from './StepRail.svelte';
 	import Transport from './Transport.svelte';
+	import { markFlagCompleted } from '../progress';
 	import { strings } from './strings';
 	import { THEMES, themeStyle, type ThemeName } from './theme';
 
@@ -181,6 +182,12 @@
 			// Ignore unavailable storage.
 		}
 	});
+
+	// Record completion once the viewer actually reaches the finished flag.
+	$effect(() => {
+		if (!browser || !mounted || !player.atEnd) return;
+		markFlagCompleted(flag.id);
+	});
 </script>
 
 <main class="app" style={themeStyle(themeName)}>
@@ -191,6 +198,14 @@
 		</div>
 
 		<div class="header-actions">
+			<a
+				class="header-button"
+				href="/"
+				aria-label={strings.header.gallery}
+				title={strings.header.gallery}
+			>
+				<Icon name="grid" />
+			</a>
 			<button
 				type="button"
 				class="steps-trigger"
@@ -380,6 +395,7 @@
 		border-radius: 10px;
 		background: transparent;
 		color: var(--ink);
+		text-decoration: none;
 	}
 
 	.header-button:hover,

@@ -1,6 +1,8 @@
-# Flag of Nepal · Construction Visualizer
+# Flag Construction Visualizer
 
-An interactive visualizer that builds the flag of Nepal through the 24 clauses of Schedule-1 of the Constitution of Nepal. Every point, arc, circle, polygon and fill is computed from the written definitions with no traced artwork. Each clause draws itself on a drafting-table canvas, explains its construction, and can be scrubbed, stepped, replayed or exported.
+An interactive visualizer that builds national flags from the clauses and schedules of their primary legal or regulatory sources. Every point, arc, circle, polygon and fill is computed from the written definitions with no traced artwork. Each clause draws itself on a drafting-table canvas, explains its construction, and can be scrubbed, stepped, replayed or exported.
+
+Currently included: the flag of Nepal (24 clauses of Schedule-1 of the Constitution of Nepal) and the flag of Japan (Act No. 127 of 1999). `/` is the gallery; each flag lives at `/flags/<id>`.
 
 Built with SvelteKit, Svelte 5 runes, TypeScript, Three.js and [Threlte](https://threlte.xyz), and deployed as a static site with `adapter-static`. There is no backend, database, authentication or CMS.
 
@@ -40,15 +42,16 @@ The PNG export reads the current canvas (including its current theme, labels, gu
 ```
 src/lib/
   geometry/   Vec2 helpers, line/circle intersections, arc sampling, polygon offset
-  flags/      Flag/Step/Primitive types, registry, and the Nepal definition
-    nepal/    computed construction, 24-step script, palette
+  flags/      Flag/Step/Primitive types, lazy registry, and one folder per flag
+    nepal/    computed construction, 24-step script, palette, gallery preview
+    japan/    computed construction, 6-step script, palette, gallery preview
   player/     renderer-agnostic FlagPlayer state, pure frame() display list,
               timeline helpers, URL step parsing
   render/     Threlte scene (camera, strokes, fills, point markers, tool indicator)
   export/     standalone SVG generator and browser download helpers
   ui/         Visualizer shell, rail, card, transport, dialogs, themes, strings
-src/routes/   prerendered /flags/[id] page, root redirect, global reset, self-hosted font faces
-static/       reference-flag.svg, Noto Sans fonts, robots.txt
+src/routes/   prerendered gallery (/) and /flags/[id] pages, global reset, self-hosted font faces
+static/       reference-flag.svg, reference-japan.svg, Noto Sans fonts, robots.txt
 ```
 
 `geometry`, `flags` and `player` never import Three.js or Threlte. The renderer consumes only generic primitives from the display list, so a new flag is data plus a step script and an SVG export follows automatically.
@@ -73,7 +76,7 @@ The moon's eight-triangle phase is a named constant (`MOON_RAY_PHASE`), as requi
 
 ## Privacy and hosting
 
-Everything is static. The site only fetches its own assets and uses `localStorage` for the theme preference. Build with `pnpm build` and serve `build/` from any static host; `200.html` is configured as the SPA fallback for adapter-static.
+Everything is static. The site only fetches its own assets and uses `localStorage` for the theme preference and per-browser completion ticks. Build with `pnpm build` and serve `build/` from any static host; `200.html` is configured as the SPA fallback for adapter-static, and the gallery and flag pages are prerendered.
 
 ## Project checks
 
