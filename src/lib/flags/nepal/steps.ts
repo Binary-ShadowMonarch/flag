@@ -165,7 +165,7 @@ export const nepalSteps: Step[] = [
 		adds: [
 			seg('seg-AC', P.A, P.C),
 			point('C', 'nw'),
-			point('D', 'w'),
+			point('D', 'nw'),
 			seg('seg-BD', P.B, P.D),
 			seg('mark-right-A-1', vec(0, 0.055), vec(0.055, 0.055)),
 			seg('mark-right-A-2', vec(0.055, 0.055), vec(0.055, 0)),
@@ -185,7 +185,7 @@ export const nepalSteps: Step[] = [
 		officialText: `${sourceNote}\n3. On BD mark point E such that BE = AB, using a compass arc of radius AB drawn from B.`,
 		adds: [
 			arc('arc-compass-B', P.B, 1, (3 * Math.PI) / 4, Math.PI, 'guide', timing(0, 0.6)),
-			point('E', 'n', timing(0.55, 1))
+			point('E', 'se', timing(0.55, 1))
 		],
 		highlights: ['seg-BD', 'seg-AB'],
 		durationMs: 1600
@@ -238,7 +238,7 @@ export const nepalSteps: Step[] = [
 			seg('seg-CF', P.C, P.F, 'guide', timing(0, 0.35)),
 			tick('tick-CJ', midpoint(P.C, P.J), 'horizontal'),
 			tick('tick-JF', midpoint(P.J, P.F), 'horizontal'),
-			point('J', 'w', timing(0.25, 0.6)),
+			point('J', 'e', timing(0.25, 0.6)),
 			seg('seg-JK', P.J, P.K, 'guide', timing(0.45, 0.85)),
 			point('K', 'e', timing(0.8, 1))
 		],
@@ -276,7 +276,7 @@ export const nepalSteps: Step[] = [
 		explanation:
 			'Where JG crosses HI is M. Together with L and N it fixes the radii used by the lunar arcs.',
 		officialText: `${sourceNote}\n10. Mark M at the intersection of JG and HI.`,
-		adds: [point('M', 'w')],
+		adds: [point('M', 'ne')],
 		highlights: ['seg-JG', 'seg-HI'],
 		durationMs: 1100
 	},
@@ -335,8 +335,8 @@ export const nepalSteps: Step[] = [
 				'outline',
 				timing(0.15, 0.85)
 			),
-			point('P', 'nw', timing(0.8, 1)),
-			point('Q', 'ne', timing(0.8, 1))
+			point('P', 'sw', timing(0.8, 1)),
+			point('Q', 'e', timing(0.8, 1))
 		],
 		highlights: ['seg-LN'],
 		durationMs: 2100
@@ -385,7 +385,7 @@ export const nepalSteps: Step[] = [
 			point('R', 'sw', timing(0.6, 0.85)),
 			point('S', 'se', timing(0.6, 0.85)),
 			seg('seg-RS', P.R, P.S, 'guide', timing(0.75, 1)),
-			point('T', 's', timing(0.9, 1))
+			point('T', 'ne', timing(0.9, 1))
 		],
 		highlights: ['arc-13'],
 		durationMs: 2100

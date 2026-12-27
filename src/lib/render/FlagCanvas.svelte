@@ -12,7 +12,8 @@
 		showLabels = true,
 		showGuides = true,
 		autoZoom = false,
-		theme
+		theme,
+		label
 	}: {
 		flag: Flag;
 		player: FlagPlayer;
@@ -20,10 +21,11 @@
 		showGuides?: boolean;
 		autoZoom?: boolean;
 		theme?: ThemeOverrides;
+		label?: string;
 	} = $props();
 </script>
 
-<div class="flag-canvas">
+<div class="flag-canvas" role="img" aria-label={label}>
 	<Canvas
 		toneMapping={NoToneMapping}
 		colorSpace={SRGBColorSpace}
