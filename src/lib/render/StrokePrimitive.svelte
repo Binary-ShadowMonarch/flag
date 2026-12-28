@@ -8,7 +8,7 @@
 	import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 	import type { DisplayItem } from '../player/types-public';
 	import type { RenderColors } from './colors';
-	import { strokeColor, strokeWidth } from './colors';
+	import { mixHex, strokeColor, strokeWidth } from './colors';
 	import {
 		LABEL_ORDER,
 		LABEL_Z,
@@ -73,9 +73,10 @@
 	$effect(() => {
 		const currentMaterial = material;
 		if (!currentMaterial) return;
-		currentMaterial.color.set(strokeColor(item, colors));
+		// Blend toward paper instead of using alpha: overlapping line pieces no longer stack.
+		currentMaterial.color.set(mixHex(strokeColor(item, colors), colors.paper, item.opacity));
 		currentMaterial.linewidth = strokeWidth(item);
-		currentMaterial.opacity = item.opacity;
+		currentMaterial.opacity = 1;
 		currentMaterial.resolution.set(
 			Math.max(1, dims.current.width),
 			Math.max(1, dims.current.height)

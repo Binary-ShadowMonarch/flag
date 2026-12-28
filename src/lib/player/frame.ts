@@ -82,6 +82,16 @@ export const frame = (flag: Flag, rawStepIndex: number, rawProgress: number): Di
 			opacity = primitive.role === 'outline' ? 0.85 : 0.62;
 		}
 
+		// Once the field colour arrives, older guides and labels leave the drawing.
+		if (finalizeIndex >= 0 && stepIndex >= finalizeIndex && primitive.role !== 'final') {
+			if (itemStepIndex < finalizeIndex) {
+				const fade = stepIndex === finalizeIndex ? clamp(1 - progress * 2, 0, 1) : 0;
+				opacity *= fade;
+				labelOpacity *= fade;
+				if (opacity <= 0) continue;
+			}
+		}
+
 		const shape = primitive.shape;
 		const tint = tintLight && isLightFill(flag, shape);
 

@@ -27,13 +27,13 @@ describe('frame', () => {
 		expect(border.every((item) => !item.tinted)).toBe(true);
 	});
 
-	it('uses accent emphasis for the current step and highlights earlier primitives', () => {
+	it('uses accent emphasis for the current step and keeps earlier moon arcs dim', () => {
 		const display = frame(nepalFlag, stepIndex(18), 1);
 		const byId = new Map(display.map((item) => [item.id, item]));
 		expect(byId.get('fill-moon-tri-0')?.emphasis).toBe('current');
-		expect(byId.get('arc-14')?.emphasis).toBe('highlight');
-		expect(byId.get('arc-16')?.emphasis).toBe('highlight');
-		expect(byId.get('arc-17')?.emphasis).toBe('highlight');
+		expect(byId.get('arc-14')?.emphasis).toBe('dim');
+		expect(byId.get('arc-16')?.emphasis).toBe('dim');
+		expect(byId.get('arc-17')?.emphasis).toBe('dim');
 		expect(byId.get('seg-AB')?.emphasis).toBe('dim');
 		expect(byId.get('seg-AB')?.opacity).toBeLessThan(1);
 	});

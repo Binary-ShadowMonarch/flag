@@ -46,7 +46,17 @@ export default defineConfig({
 					name: 'client',
 					browser: {
 						enabled: true,
-						provider: playwright(),
+						provider: playwright({
+							launchOptions: {
+								args: [
+									'--no-sandbox',
+									'--use-gl=swiftshader',
+									'--enable-webgl',
+									'--ignore-gpu-blocklist',
+									'--disable-dev-shm-usage'
+								]
+							}
+						}),
 						instances: [{ browser: 'chromium', headless: true }]
 					},
 					include: ['src/**/*.svelte.{test,spec}.{js,ts}'],

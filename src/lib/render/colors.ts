@@ -2,6 +2,8 @@ import type { Flag } from '../flags/types';
 import type { DisplayItem } from '../player/types-public';
 import { mixHex } from '../color';
 
+export { mixHex };
+
 export type RenderColors = {
 	palette: Record<string, string>;
 	paper: string;

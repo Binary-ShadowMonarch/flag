@@ -51,7 +51,7 @@
 	let showLabels = $state(true);
 	let showGuides = $state(true);
 	let showGhost = $state(true);
-	let autoZoom = $state(false);
+	let autoZoom = $state(true);
 	let zoom = $state(1);
 	let pan = $state({ x: 0, y: 0 });
 	let themeName = $state<ThemeName>('light');

@@ -515,6 +515,13 @@ export const nepalSteps: Step[] = defineSteps(sourceNote, [
 		officialText:
 			'18. Draw eight equal triangles with their bases on TM and apexes on TS. Fill the moon white, using the space between arcs 14 and LN for the crescent.',
 		adds: [
+			...nc.moonTriangles.flatMap(([a, apex, b], i) => [
+				seg(`seg-moon-ray-${i}-a`, a, apex, 'outline', { start: i * 0.075, end: i * 0.075 + 0.07 }),
+				seg(`seg-moon-ray-${i}-b`, apex, b, 'outline', {
+					start: i * 0.075 + 0.07,
+					end: i * 0.075 + 0.14
+				})
+			]),
 			...nc.moonTriangles.map((tri, i) =>
 				fillPoly(
 					`fill-moon-tri-${i}`,
@@ -533,7 +540,7 @@ export const nepalSteps: Step[] = defineSteps(sourceNote, [
 			),
 			fillP('fill-moon-crescent', nc.crescent, 'white', { start: 0.7, end: 1 }, 30)
 		],
-		highlights: ['arc-14', 'arc-16', 'arc-17'],
+		highlights: [],
 		focus: moonFocus(),
 		durationMs: 3800
 	},
@@ -598,12 +605,19 @@ export const nepalSteps: Step[] = defineSteps(sourceNote, [
 		officialText:
 			'22. Draw twelve equal triangles with apexes on the outer circle at 30° intervals and bases on the inner circle, then fill the sun white.',
 		adds: [
+			...nc.sunTriangles.flatMap(([a, apex, b], i) => [
+				seg(`seg-sun-ray-${i}-a`, a, apex, 'outline', { start: i * 0.05, end: i * 0.05 + 0.05 }),
+				seg(`seg-sun-ray-${i}-b`, apex, b, 'outline', {
+					start: i * 0.05 + 0.05,
+					end: i * 0.05 + 0.1
+				})
+			]),
 			...nc.sunTriangles.map((tri, i) =>
 				fillPoly(`fill-sun-tri-${i}`, tri, 'white', { start: i * 0.05, end: i * 0.05 + 0.1 }, 30)
 			),
 			fillPoly('fill-sun', nc.sunStar, 'white', { start: 0.68, end: 1 }, 30)
 		],
-		highlights: ['circle-inner', 'circle-outer', 'seg-HI'],
+		highlights: [],
 		focus: sunFocus(),
 		durationMs: 4200
 	},
