@@ -11,6 +11,7 @@ export const finalPreview = (flag: Flag): FlagPreview => {
 			if (item.shape.kind !== 'fill') throw new Error('unreachable');
 			return {
 				path: item.shape.path,
+				...(item.shape.holes ? { holes: item.shape.holes } : {}),
 				color: item.shape.color,
 				layer: item.shape.layer ?? 20
 			};

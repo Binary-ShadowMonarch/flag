@@ -5,15 +5,13 @@ export const BANGLADESH_PALETTE: Record<string, PaletteEntry> = {
 		name: 'Bottle green',
 		hex: '#006A4E',
 		source: 'approximate',
-		meaning:
-			'The green field; the Rules name Procion Brilliant Green H-2RS, 50 parts per 1000, without a hex value'
+		meaning: 'The green field'
 	},
 	red: {
 		name: 'Red',
 		hex: '#F42A41',
 		source: 'approximate',
-		meaning:
-			'The red circle; the Rules name Procion Brilliant Orange H-2RS, 60 parts per 1000, without a hex value'
+		meaning: 'The red disc'
 	}
 };
 

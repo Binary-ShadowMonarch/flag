@@ -11,7 +11,7 @@ export const PAKISTAN_PALETTE: Record<string, PaletteEntry> = {
 	white: {
 		name: 'White',
 		hex: '#FFFFFF',
-		source: 'law',
+		source: 'approximate',
 		meaning: 'The white hoist bar, crescent and five-pointed heraldic star named by the Resolution'
 	}
 };

@@ -1,9 +1,9 @@
-import { samplePath } from '../geometry/primitives';
+import { samplePath, type PathCommand } from '../geometry/primitives';
 import type { FlagPreview, PaletteEntry } from '../flags/types';
 
-export type PreviewPath = { d: string; fill: string };
+export type PreviewPath = { d: string; fill: string; fillRule?: 'evenodd' };
 
-const pathData = (path: FlagPreview['fills'][number]['path']): string => {
+const contourData = (path: PathCommand[]): string => {
 	const points = samplePath(path);
 	if (points.length === 0) return '';
 	const body = points
@@ -13,6 +13,9 @@ const pathData = (path: FlagPreview['fills'][number]['path']): string => {
 		.join(' ');
 	return `${body} Z`;
 };
+
+const pathData = (path: PathCommand[], holes?: PathCommand[][]): string =>
+	[path, ...(holes ?? [])].map(contourData).filter(Boolean).join(' ');
 
 /** SVG view box in flipped-y coordinates, tightly framed to the flag bounds. */
 export const previewViewBox = (preview: FlagPreview): string => {
@@ -31,8 +34,9 @@ export const previewPaths = (
 		.map((fill, index) => ({ fill, index }))
 		.sort((a, b) => (a.fill.layer ?? 20) - (b.fill.layer ?? 20) || a.index - b.index)
 		.map(({ fill }) => ({
-			d: pathData(fill.path),
-			fill: palette[fill.color]?.hex ?? '#000000'
+			d: pathData(fill.path, fill.holes),
+			fill: palette[fill.color]?.hex ?? '#000000',
+			...(fill.holes && fill.holes.length > 0 ? { fillRule: 'evenodd' as const } : {})
 		}))
 		.filter((item) => item.d.length > 0);
 
@@ -47,7 +51,10 @@ export const previewSvg = (
 ): string => {
 	const viewBox = previewViewBox(preview);
 	const body = previewPaths(preview, palette)
-		.map((path) => `<path d="${escapeAttr(path.d)}" fill="${escapeAttr(path.fill)}"/>`)
+		.map(
+			(path) =>
+				`<path d="${escapeAttr(path.d)}" fill="${escapeAttr(path.fill)}"${path.fillRule ? ` fill-rule="${path.fillRule}"` : ''}/>`
+		)
 		.join('');
 	return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="${viewBox}" preserveAspectRatio="xMidYMid meet">${body}</svg>`;
 };

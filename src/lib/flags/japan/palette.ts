@@ -4,15 +4,15 @@ export const JAPAN_PALETTE: Record<string, PaletteEntry> = {
 	white: {
 		name: 'White',
 		hex: '#FFFFFF',
-		source: 'law',
-		meaning: 'The field (地), named white by Schedule item 2'
+		source: 'approximate',
+		meaning: 'The field'
 	},
 	red: {
-		name: 'Red',
+		name: 'Beni red',
 		hex: '#BC002D',
 		source: 'approximate',
-		meaning:
-			'The sun disc (日章), named red by Schedule item 2; the hex approximates the customary dye'
+		note: 'The 1999 law as summarised in the sources gives no hex value',
+		meaning: 'The sun disc'
 	}
 };
 

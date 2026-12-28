@@ -4,6 +4,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import type { Flag } from '../flags/types';
+	import { mainSource } from '../flags/sources';
 	import { FlagPlayer } from '../player/player.svelte';
 	import { stepIndexFromParam, stepParamFromIndex } from '../player/url';
 	import { buildTimeline } from '../player/timeline';
@@ -94,6 +95,7 @@
 		return `${format(flag.meta.ratio.w)}:${format(flag.meta.ratio.h)}`;
 	});
 	const provenanceLabel = $derived(strings.provenance[flag.meta.provenance]);
+	const main = $derived(mainSource(flag.meta));
 
 	const goToStep = (index: number) => {
 		player.setStep(index);
@@ -306,15 +308,17 @@
 				<span class="meta-sep" aria-hidden="true">·</span>
 				<span>{strings.identity.adopted(adoptedYear)}</span>
 				<span class="meta-sep" aria-hidden="true">·</span>
-				<a
-					class="source-link"
-					href={flag.meta.source.url}
-					target="_blank"
-					rel="noreferrer"
-					title={flag.meta.source.title}
-				>
-					{strings.identity.source}
-				</a>
+				{#if main}
+					<a
+						class="source-link"
+						href={main.url}
+						target="_blank"
+						rel="noreferrer"
+						title={main.title}
+					>
+						{strings.identity.source}
+					</a>
+				{/if}
 			</div>
 		</div>
 

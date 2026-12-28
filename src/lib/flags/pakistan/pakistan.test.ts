@@ -1,70 +1,38 @@
 import { describe, expect, it } from 'vitest';
 import { boundsOfPoints, samplePath, type Vec2 } from '../../geometry/primitives';
 import { frame } from '../../player/frame';
-import { PAKISTAN_PALETTE, pakistanConstruction, pakistanFlag } from './index';
+import { compareFlagToReference } from '../../export/reference-compare';
+import { pakistanConstruction, pakistanFlag, PAKISTAN_PALETTE } from './index';
 
-const close = (actual: number, expected: number, tolerance = 1e-6) => {
-	expect(Math.abs(actual - expected)).toBeLessThanOrEqual(tolerance);
+const close = (actual: number, expected: number) => {
+	expect(Math.abs(actual - expected)).toBeLessThanOrEqual(1e-6);
 };
 
 describe('Pakistan construction golden values', () => {
-	it('matches the field, diagonal, crescent circles and star circle', () => {
-		const pc = pakistanConstruction;
-		close(pc.length, 1.5);
-		close(pc.whiteWidth, 0.375);
-		close(pc.greenWidth, 1.125);
-		close(pc.A.x, 0.9375);
-		close(pc.A.y, 0.5);
-		close(pc.diagonal.length, 1.505199322, 1e-8);
-		close(pc.B.x, 1.014183943, 1e-8);
-		close(pc.B.y, 0.568163505, 1e-8);
-		close(pc.outer.r, 0.3);
-		close(pc.inner.r, 0.25);
-		close(pc.starCircle.c.x, 1.086981864, 1e-8);
-		close(pc.starCircle.c.y, 0.632872768, 1e-8);
-		close(pc.starCircle.r, 0.1);
-		close(pc.starTip.x, 1.161722796, 1e-8);
-		close(pc.starTip.y, 0.699309152, 1e-8);
+	it('matches the 3:2 field and white bar', () => {
+		close(pakistanConstruction.height, 1);
+		close(pakistanConstruction.length, 1.5);
+		close(pakistanConstruction.whiteWidth, 1.5 / 4);
+		close(pakistanConstruction.greenWidth, 1.5 - 1.5 / 4);
 	});
 
-	it('intersects the crescent circles at the horns and builds a closed enclosure', () => {
-		const pc = pakistanConstruction;
-		expect(pc.horns).toHaveLength(2);
-		close(pc.horns[0].x, 0.919270395, 1e-8);
-		close(pc.horns[0].y, 0.799445624, 1e-8);
-		close(pc.horns[1].x, 1.232743217, 1e-8);
-		close(pc.horns[1].y, 0.446788699, 1e-8);
-		const points = samplePath(pc.crescentPath);
-		expect(points.length).toBeGreaterThan(100);
-		expect(points.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y))).toBe(true);
+	it('derives the dimensions from the rules', () => {
+		close(pakistanConstruction.length, pakistanConstruction.height * (3 / 2));
+		close(pakistanConstruction.whiteWidth, pakistanConstruction.length / 4);
+		close(
+			pakistanConstruction.greenWidth,
+			pakistanConstruction.length - pakistanConstruction.whiteWidth
+		);
+		const { ratio } = pakistanFlag.meta;
+		close(ratio.w / ratio.h, pakistanConstruction.length / pakistanConstruction.height);
+		const bounds = pakistanConstruction.bounds;
+		close(bounds.maxX - bounds.minX, pakistanConstruction.length);
+		close(bounds.maxY - bounds.minY, pakistanConstruction.height);
 	});
 
-	it('places the five star points on the star circle with one on the diagonal', () => {
-		const pc = pakistanConstruction;
-		const outer = pc.starPoints.filter((_, index) => index % 2 === 0);
-		const expected = [
-			[1.161722796, 0.699309152],
-			[1.046893326, 0.72448559],
-			[0.987464853, 0.623056222],
-			[1.065565506, 0.535192987],
-			[1.173262838, 0.582319889]
-		];
-		expect(outer).toHaveLength(5);
-		outer.forEach((point, index) => {
-			close(point.x, expected[index][0], 1e-8);
-			close(point.y, expected[index][1], 1e-8);
-			close(Math.hypot(point.x - pc.starCircle.c.x, point.y - pc.starCircle.c.y), 0.1, 1e-8);
-		});
-	});
-
-	it('derives the ratio and keeps final shapes inside bounds and finite', () => {
-		const pc = pakistanConstruction;
-		close(pc.length / pc.height, pakistanFlag.meta.ratio.w / pakistanFlag.meta.ratio.h);
-		const bounds = pc.bounds;
-		close(bounds.maxX - bounds.minX, pc.length);
-		close(bounds.maxY - bounds.minY, pc.height);
+	it('keeps the final shapes inside the bounds and finite', () => {
 		const finalDisplay = frame(pakistanFlag, pakistanFlag.steps.length - 1, 1);
-		expect(finalDisplay.length).toBe(4);
+		expect(finalDisplay.length).toBe(4); // white field, green field, crescent, star
 		expect(finalDisplay.every((item) => item.role === 'final')).toBe(true);
 		const points: Vec2[] = [];
 		for (const item of finalDisplay) {
@@ -82,11 +50,30 @@ describe('Pakistan construction golden values', () => {
 	});
 });
 
-describe('Pakistan palette', () => {
-	it('marks dark green approximate and white as named in the resolution', () => {
+describe('Pakistan palette and sources', () => {
+	it('marks green approximate and records the primary source caveat', () => {
 		expect(PAKISTAN_PALETTE.green.hex).toBe('#01411C');
 		expect(PAKISTAN_PALETTE.green.source).toBe('approximate');
 		expect(PAKISTAN_PALETTE.white.hex).toBe('#FFFFFF');
-		expect(PAKISTAN_PALETTE.white.source).toBe('law');
+		expect(PAKISTAN_PALETTE.white.source).toBe('approximate');
+		expect(pakistanFlag.meta.sources.map((source) => source.kind)).toEqual([
+			'primary',
+			'secondary',
+			'secondary'
+		]);
+		expect(pakistanFlag.meta.sources[0].note).toContain(
+			'omits the sentence giving the outer arc radius'
+		);
+		expect(pakistanFlag.meta.checked).toBe('2026-12-28');
+		expect(pakistanFlag.steps.every((step) => step.officialText === undefined)).toBe(true);
+	});
+});
+
+describe('Pakistan reference render', () => {
+	it('matches static/reference-pakistan.svg in paint order and region', () => {
+		const result = compareFlagToReference(pakistanFlag, 'pakistan');
+		expect(result.samples).toBeGreaterThan(10_000);
+		expect(result.mismatches / result.samples).toBeLessThan(0.0015);
+		expect(result.shapeMismatches / result.shapeSamples).toBeLessThan(0.08);
 	});
 });

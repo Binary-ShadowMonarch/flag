@@ -5,6 +5,7 @@
 		DoubleSide,
 		Mesh,
 		MeshBasicMaterial,
+		Path as ThreePath,
 		Shape as ThreeShape,
 		ShapeGeometry,
 		Vector2
@@ -28,9 +29,11 @@
 	// Create and attach the mesh only while the component is mounted, so its
 	// lifetime matches the effect cleanup exactly.
 	$effect(() => {
-		const geometry = new ShapeGeometry(
-			new ThreeShape(samplePath(fillShape.path).map((p) => new Vector2(p.x, p.y)))
-		);
+		const shape = new ThreeShape(samplePath(fillShape.path).map((p) => new Vector2(p.x, p.y)));
+		for (const hole of fillShape.holes ?? []) {
+			shape.holes.push(new ThreePath(samplePath(hole).map((p) => new Vector2(p.x, p.y))));
+		}
+		const geometry = new ShapeGeometry(shape);
 		const nextMaterial = new MeshBasicMaterial({
 			color: 0xffffff,
 			toneMapped: false,

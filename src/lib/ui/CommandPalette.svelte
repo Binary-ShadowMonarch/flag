@@ -2,6 +2,7 @@
 	import { onMount, tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { listMeta, load } from '../flags/registry';
+	import { sourceSearchText } from '../flags/sources';
 	import Dialog from './Dialog.svelte';
 	import Icon from './Icon.svelte';
 	import { OPEN_PALETTE_EVENT } from './palette';
@@ -31,7 +32,7 @@
 		label: entry.title,
 		sublabel: `${entry.meta.officialName} · ${strings.provenance[entry.meta.provenance]}`,
 		href: `/flags/${entry.id}`,
-		search: `${entry.title} ${entry.meta.country} ${entry.meta.officialName} ${entry.meta.source.title}`
+		search: `${entry.title} ${entry.meta.country} ${entry.meta.officialName} ${sourceSearchText(entry.meta)}`
 	}));
 
 	const filtered = $derived.by(() => {

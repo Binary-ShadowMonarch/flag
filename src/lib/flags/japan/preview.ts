@@ -5,7 +5,7 @@ import { japanConstruction as jc } from './construction';
 export const japanPreview: FlagPreview = {
 	bounds: jc.bounds,
 	fills: [
-		{ path: jc.field, color: 'white', layer: 20 },
-		{ path: jc.disc, color: 'red', layer: 30 }
+		{ path: jc.field, color: 'white', layer: 1 },
+		{ path: jc.disc, color: 'red', layer: 2 }
 	]
 };

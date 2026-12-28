@@ -25,10 +25,6 @@ export const pakistanSteps = defineSteps(sourceNote, [
 		title: '3 : 2 field and white bar',
 		explanation:
 			'The resolution makes the flag a dark green rectangle in the proportion of length to width 3 : 2. The white vertical bar nearest the mast is one-fourth of the flag, leaving three-fourths green. With height H = 1, the white bar is 3/8 H wide and the green portion is 9/8 H wide.',
-		officialText: [
-			'A dark green rectangular flag in the proportion of length to width 3 : 2 with a white vertical bar at the mast, the green portion bearing a white crescent in the centre and a five pointed white heraldic star.',
-			'The size of the white portion being one-fourth the size of the flag, nearest the mast, the remainder three-fourths being dark green.'
-		],
 		measures: [
 			{ label: 'Length', value: '3/2 H', targets: ['dim-length'] },
 			{ label: 'White bar', value: '3/8 H', targets: ['dim-white'] },
@@ -66,9 +62,6 @@ export const pakistanSteps = defineSteps(sourceNote, [
 		title: 'Diagonal, A and B',
 		explanation:
 			'Draw the diagonal of the green portion from its top-right corner to its bottom-left corner. Point A is the centre of the green portion; point B lies on the diagonal 13/20 H from the top-right corner.',
-		officialText: [
-			'Draw the diagonal from the top right hand corner to the bottom left corner of the green portion. On this diagonal establish two points “A” and “B”. Point “A” at a distance equidistant from top right and bottom left hand corners of the green portion, i.e., the centre of the green portion. Point “B” at a distance from the top right hand corner equal to 13/20th the width of the flag.'
-		],
 		measures: [
 			{ label: 'Diagonal', value: '√( (9/8)² + 1² ) H', targets: ['diagonal'] },
 			{ label: 'A', value: 'green centre' },
@@ -95,9 +88,6 @@ export const pakistanSteps = defineSteps(sourceNote, [
 		title: 'Outer crescent arc',
 		explanation:
 			'With centre A and radius 3/10 H draw the outer arc of the crescent. It meets the diagonal again on the top-right side, fixing where the star tip will sit.',
-		officialText: [
-			'With centre point “A” and radius 3/10th the width of the flag describe the arc of a circle.'
-		],
 		measures: [
 			{ label: 'Outer radius', value: '3/10 H', targets: ['dim-outer-radius', 'outer-circle'] },
 			{ label: 'Centre', value: 'A', targets: ['pt-A-green'] }
@@ -130,9 +120,6 @@ export const pakistanSteps = defineSteps(sourceNote, [
 		title: 'Inner arc and crescent horns',
 		explanation:
 			'With centre B and radius 1/4 H draw the second arc. The two arcs meet at the crescent horns; the enclosure they make is the crescent, opening towards the top-right corner.',
-		officialText: [
-			'With centre point “B” and radius 1/4th the width of the flag describe a second arc. The enclosures made by these two arcs form the crescent.'
-		],
 		measures: [
 			{ label: 'Inner radius', value: '1/4 H', targets: ['inner-circle', 'inner-arc'] },
 			{ label: 'Horns', value: 'circle intersections', targets: ['pt-horn-1', 'pt-horn-2'] }
@@ -163,9 +150,6 @@ export const pakistanSteps = defineSteps(sourceNote, [
 		title: 'Star circle on the diagonal',
 		explanation:
 			'The star circle has radius 1/10 H. One star point lies on the diagonal pointing to the top-right corner, with its tip where the larger crescent arc cuts the diagonal; the star centre is one radius back along the diagonal.',
-		officialText: [
-			'The dimensions of the five pointed white heraldic star are determined by drawing a circle 1/10th the width of the flag. The circle surrounds the five points of the heraldic star. The star lies with one point on the diagonal and pointing to the top right hand corner of the flag. The tip of this point lies on the diagonal at a point where the larger arc of the crescent, if completed, cuts the diagonal.'
-		],
 		measures: [
 			{ label: 'Star circle radius', value: '1/10 H', targets: ['star-circle', 'dim-star-radius'] },
 			{ label: 'Tip on diagonal', value: '0.3 H from A', targets: ['pt-star-tip'] }
@@ -199,9 +183,6 @@ export const pakistanSteps = defineSteps(sourceNote, [
 		title: 'The five-pointed heraldic star',
 		explanation:
 			'Place the five star points on the circle with one point on the diagonal facing the top-right corner, then join alternating points to make the heraldic star. Its inner vertices are the intersections of those chords.',
-		officialText: [
-			'The circle surrounds the five points of the heraldic star. The star lies with one point on the diagonal and pointing to the top right hand corner of the flag.'
-		],
 		measures: [
 			{ label: 'Star points', value: '5', targets: ['fill-star'] },
 			{ label: 'Inner radius', value: '0.382 × R', targets: ['fill-star'] }
@@ -228,10 +209,6 @@ export const pakistanSteps = defineSteps(sourceNote, [
 		title: 'Dark green, white crescent and star',
 		explanation:
 			'The finished flag has the white hoist bar and dark green remainder, with the white crescent and star in the green portion. The Resolution names the colours without numerical values, so the dark green hex is approximate.',
-		officialText: [
-			'A dark green rectangular flag ... with a white vertical bar at the mast, the green portion bearing a white crescent in the centre and a five pointed white heraldic star.',
-			'The size of the white portion being one-fourth the size of the flag, nearest the mast, the remainder three-fourths being dark green.'
-		],
 		measures: [
 			{ label: 'Ratio', value: '3 : 2' },
 			{ label: 'Colours', value: 'Dark green · White' }

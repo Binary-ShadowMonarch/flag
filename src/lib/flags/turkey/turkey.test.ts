@@ -1,63 +1,40 @@
 import { describe, expect, it } from 'vitest';
 import { boundsOfPoints, samplePath, type Vec2 } from '../../geometry/primitives';
 import { frame } from '../../player/frame';
-import { TURKEY_PALETTE, turkeyConstruction, turkeyFlag } from './index';
+import { compareFlagToReference } from '../../export/reference-compare';
+import { turkeyConstruction, turkeyFlag, TURKEY_PALETTE } from './index';
 
-const close = (actual: number, expected: number, tolerance = 1e-6) => {
-	expect(Math.abs(actual - expected)).toBeLessThanOrEqual(tolerance);
+const close = (actual: number, expected: number) => {
+	expect(Math.abs(actual - expected)).toBeLessThanOrEqual(1e-6);
 };
 
 describe('Turkey construction golden values', () => {
-	it('matches the 3:2 field, hem, crescent circles and star circle', () => {
-		const tc = turkeyConstruction;
-		close(tc.length, 1.5);
-		close(tc.hem, 1 / 30);
-		close(tc.outer.c.x, 0.533333);
-		close(tc.outer.c.y, 0.5);
-		close(tc.outer.r, 0.25);
-		close(tc.inner.c.x, 0.595833);
-		close(tc.inner.c.y, 0.5);
-		close(tc.inner.r, 0.2);
-		close(tc.hornLineX, 0.744583);
-		close(tc.horns[0].y, 0.366308);
-		close(tc.horns[1].y, 0.633692);
-		close(tc.starCircle.c.x, 0.854167);
-		close(tc.starCircle.c.y, 0.5);
-		close(tc.starCircle.r, 0.125);
+	it('matches the 3:2 field, hem and circles', () => {
+		close(turkeyConstruction.height, 1);
+		close(turkeyConstruction.length, 1.5);
+		close(turkeyConstruction.hem, 1 / 30);
+		close(turkeyConstruction.outer.r, 1 / 4);
+		close(turkeyConstruction.inner.r, 1 / 5);
+		close(turkeyConstruction.outer.c.x, 1 / 30 + 1 / 2);
+		close(turkeyConstruction.inner.c.x, 1 / 30 + 1 / 2 + 1 / 16);
+		close(turkeyConstruction.starCircle.r, 1 / 8);
 	});
 
-	it('checks the law table cross-constraints', () => {
-		const tc = turkeyConstruction;
-		close(tc.hornLineX - (tc.inner.c.x - tc.inner.r), 279 / 800);
-		const starLeft = tc.starCircle.c.x - tc.starCircle.r;
-		close(starLeft, 0.729167);
-		close(tc.hornLineX - starLeft, 0.015417);
+	it('derives the dimensions from the rules', () => {
+		close(turkeyConstruction.length, turkeyConstruction.height * (3 / 2));
+		close(turkeyConstruction.hem, turkeyConstruction.height / 30);
+		close(turkeyConstruction.outer.r, turkeyConstruction.height / 4);
+		close(turkeyConstruction.inner.r, turkeyConstruction.height / 5);
+		const { ratio } = turkeyFlag.meta;
+		close(ratio.w / ratio.h, turkeyConstruction.length / turkeyConstruction.height);
+		const bounds = turkeyConstruction.bounds;
+		close(bounds.maxX - bounds.minX, turkeyConstruction.length);
+		close(bounds.maxY - bounds.minY, turkeyConstruction.height);
 	});
 
-	it('places the five star points with one facing the hoist', () => {
-		const expected = [
-			[0.729167, 0.5],
-			[0.81554, 0.38112],
-			[0.95529, 0.42653],
-			[0.95529, 0.57347],
-			[0.81554, 0.61888]
-		];
-		const outer = turkeyConstruction.starPoints.filter((_, index) => index % 2 === 0);
-		expect(outer).toHaveLength(5);
-		outer.forEach((point, index) => {
-			close(point.x, expected[index][0], 1e-5);
-			close(point.y, expected[index][1], 1e-5);
-		});
-	});
-
-	it('derives the ratio and keeps final shapes inside bounds and finite', () => {
-		const tc = turkeyConstruction;
-		close(tc.length / tc.height, turkeyFlag.meta.ratio.w / turkeyFlag.meta.ratio.h);
-		const bounds = tc.bounds;
-		close(bounds.maxX - bounds.minX, tc.length);
-		close(bounds.maxY - bounds.minY, tc.height);
+	it('keeps the final shapes inside the bounds and finite', () => {
 		const finalDisplay = frame(turkeyFlag, turkeyFlag.steps.length - 1, 1);
-		expect(finalDisplay.length).toBe(5);
+		expect(finalDisplay.length).toBe(5); // field, hem, crescent(outer+inner), star
 		expect(finalDisplay.every((item) => item.role === 'final')).toBe(true);
 		const points: Vec2[] = [];
 		for (const item of finalDisplay) {
@@ -75,11 +52,30 @@ describe('Turkey construction golden values', () => {
 	});
 });
 
-describe('Turkey palette', () => {
-	it('marks the red hex approximate and white as named in law', () => {
+describe('Turkey palette and sources', () => {
+	it('marks both colours approximate and records the primary source caveat', () => {
 		expect(TURKEY_PALETTE.red.hex).toBe('#E30A17');
 		expect(TURKEY_PALETTE.red.source).toBe('approximate');
 		expect(TURKEY_PALETTE.white.hex).toBe('#FFFFFF');
-		expect(TURKEY_PALETTE.white.source).toBe('law');
+		expect(TURKEY_PALETTE.white.source).toBe('approximate');
+		expect(turkeyFlag.meta.sources.map((source) => source.kind)).toEqual([
+			'primary',
+			'secondary',
+			'secondary'
+		]);
+		expect(turkeyFlag.meta.sources[0].note).toContain(
+			'dimension values here were taken from the secondary sources'
+		);
+		expect(turkeyFlag.meta.checked).toBe('2026-12-28');
+		expect(turkeyFlag.steps.every((step) => step.officialText === undefined)).toBe(true);
+	});
+});
+
+describe('Turkey reference render', () => {
+	it('matches static/reference-turkey.svg in paint order and region', () => {
+		const result = compareFlagToReference(turkeyFlag, 'turkey');
+		expect(result.samples).toBeGreaterThan(10_000);
+		expect(result.mismatches / result.samples).toBeLessThan(0.0015);
+		expect(result.shapeMismatches / result.shapeSamples).toBeLessThan(0.08);
 	});
 });

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { boundsOfPoints, samplePath, type Vec2 } from '../../geometry/primitives';
 import { frame } from '../../player/frame';
+import { compareFlagToReference } from '../../export/reference-compare';
 import { bangladeshConstruction, bangladeshFlag, BANGLADESH_PALETTE } from './index';
 
 const close = (actual: number, expected: number) => {
@@ -48,11 +49,23 @@ describe('Bangladesh construction golden values', () => {
 	});
 });
 
-describe('Bangladesh palette', () => {
-	it('marks both dye-based colours approximate', () => {
+describe('Bangladesh palette and sources', () => {
+	it('marks both dye-based colours approximate and records secondary sources', () => {
 		expect(BANGLADESH_PALETTE.green.hex).toBe('#006A4E');
 		expect(BANGLADESH_PALETTE.green.source).toBe('approximate');
 		expect(BANGLADESH_PALETTE.red.hex).toBe('#F42A41');
 		expect(BANGLADESH_PALETTE.red.source).toBe('approximate');
+		expect(bangladeshFlag.meta.sources.every((source) => source.kind === 'secondary')).toBe(true);
+		expect(bangladeshFlag.meta.checked).toBe('2026-12-28');
+		expect(bangladeshFlag.steps.every((step) => step.officialText === undefined)).toBe(true);
+	});
+});
+
+describe('Bangladesh reference render', () => {
+	it('matches static/reference-bangladesh.svg in paint order and region', () => {
+		const result = compareFlagToReference(bangladeshFlag, 'bangladesh');
+		expect(result.samples).toBeGreaterThan(10_000);
+		expect(result.mismatches / result.samples).toBeLessThan(0.0015);
+		expect(result.shapeMismatches / result.shapeSamples).toBeLessThan(0.08);
 	});
 });

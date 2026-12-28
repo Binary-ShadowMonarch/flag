@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { boundsOfPoints, samplePath, type Vec2 } from '../../geometry/primitives';
 import { frame } from '../../player/frame';
+import { compareFlagToReference } from '../../export/reference-compare';
 import { japanConstruction, japanFlag, JAPAN_PALETTE } from './index';
 
 const close = (actual: number, expected: number) => {
@@ -51,11 +52,29 @@ describe('Japan construction golden values', () => {
 	});
 });
 
-describe('Japan palette', () => {
-	it('names the two Schedule colours and marks the red hex approximate', () => {
+describe('Japan palette and sources', () => {
+	it('marks both screen colours approximate and keeps source notes', () => {
 		expect(JAPAN_PALETTE.white.hex).toBe('#FFFFFF');
-		expect(JAPAN_PALETTE.white.source).toBe('law');
+		expect(JAPAN_PALETTE.white.source).toBe('approximate');
 		expect(JAPAN_PALETTE.red.hex).toBe('#BC002D');
 		expect(JAPAN_PALETTE.red.source).toBe('approximate');
+		expect(JAPAN_PALETTE.red.note).toBe(
+			'The 1999 law as summarised in the sources gives no hex value'
+		);
+		expect(japanFlag.meta.sources.map((source) => source.kind)).toEqual([
+			'government',
+			'secondary'
+		]);
+		expect(japanFlag.meta.checked).toBe('2026-12-28');
+		expect(japanFlag.steps.every((step) => step.officialText === undefined)).toBe(true);
+	});
+});
+
+describe('Japan reference render', () => {
+	it('matches static/reference-japan.svg in paint order and region', () => {
+		const result = compareFlagToReference(japanFlag, 'japan');
+		expect(result.samples).toBeGreaterThan(10_000);
+		expect(result.mismatches / result.samples).toBeLessThan(0.0015);
+		expect(result.shapeMismatches / result.shapeSamples).toBeLessThan(0.08);
 	});
 });

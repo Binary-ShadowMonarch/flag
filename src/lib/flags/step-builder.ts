@@ -7,7 +7,7 @@ import type {
 	StepKind,
 	Vec2
 } from './types';
-import { polygonPath } from '../geometry/shapes';
+import { circlePath, polygonPath } from '../geometry/shapes';
 import { vec } from '../geometry/primitives';
 
 export type Timing = { start: number; end: number };
@@ -22,6 +22,8 @@ export type PrimitiveOptions = {
 export type FillOptions = {
 	layer?: number;
 	timing?: Timing;
+	/** Inner contours subtracted from the fill (even-odd fill). */
+	holes?: PathCommand[][];
 };
 
 export const point = (
@@ -100,6 +102,7 @@ export const fillPolygon = (
 		kind: 'fill',
 		path: polygonPath(points),
 		color,
+		...(options.holes ? { holes: options.holes } : {}),
 		...(options.layer !== undefined ? { layer: options.layer } : {})
 	},
 	role: 'final',
@@ -117,11 +120,26 @@ export const fillPath = (
 		kind: 'fill',
 		path,
 		color,
+		...(options.holes ? { holes: options.holes } : {}),
 		...(options.layer !== undefined ? { layer: options.layer } : {})
 	},
 	role: 'final',
 	...(options.timing ? { timing: options.timing } : {})
 });
+
+/** Annular fill: an outer circle with a circular hole (even-odd fill). */
+export const fillRing = (
+	id: string,
+	center: Vec2,
+	outerRadius: number,
+	innerRadius: number,
+	color: string,
+	options: FillOptions = {}
+): Primitive =>
+	fillPath(id, circlePath(center, outerRadius), color, {
+		...options,
+		holes: [circlePath(center, innerRadius)]
+	});
 
 export const tick = (
 	id: string,

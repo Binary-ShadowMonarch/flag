@@ -12,7 +12,17 @@ export type PaletteEntry = {
 	name: string;
 	hex: string;
 	source: PaletteSource;
+	note?: string;
 	meaning?: string;
+};
+
+export type SourceKind = 'primary' | 'government' | 'secondary';
+
+export type FlagSource = {
+	title: string;
+	url: string;
+	kind: SourceKind;
+	note?: string;
 };
 
 export type Provenance = 'law' | 'regulation' | 'construction-sheet' | 'published';
@@ -27,8 +37,8 @@ export type FlagMeta = {
 	region: Region;
 	difficulty: 1 | 2 | 3;
 	provenance: Provenance;
-	source: { title: string; url: string };
-	secondarySources?: { title: string; url: string }[];
+	checked?: string;
+	sources: FlagSource[];
 };
 
 export type FlagBrand = {
@@ -60,7 +70,14 @@ export type Shape =
 	| { kind: 'arc'; c: Vec2; r: number; from: number; to: number }
 	| { kind: 'circle'; c: Vec2; r: number }
 	| { kind: 'point'; at: Vec2; label: string; labelDir: LabelDir }
-	| { kind: 'fill'; path: PathCommand[]; color: ColorToken; layer?: number }
+	| {
+			kind: 'fill';
+			path: PathCommand[];
+			/** Inner subpaths subtracted from the outer path (even-odd fill). */
+			holes?: PathCommand[][];
+			color: ColorToken;
+			layer?: number;
+	  }
 	| { kind: 'dimension'; a: Vec2; b: Vec2; label: string; offset: number };
 
 export type PrimitiveRole = 'guide' | 'outline' | 'final';
@@ -118,6 +135,7 @@ export type Flag = {
 
 export type FlagPreviewFill = {
 	path: PathCommand[];
+	holes?: PathCommand[][];
 	/** Palette key used by the final display item. */
 	color: string;
 	layer?: number;

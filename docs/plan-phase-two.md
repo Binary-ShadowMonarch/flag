@@ -4,6 +4,9 @@ Builds on `plan.md` (phase one). Reviewed against `flag-main_1.zip`.
 
 ## 0. Instructions for the coding agent
 
+- **First** apply `fix-visuals.md`.
+- Flag facts, coordinates, colors and sources are in `flag-data.zip`. Use them instead of searching online; its README replaces section 7 where they differ.
+
 - Work in the existing repository. Keep SvelteKit, Svelte 5 runes, TypeScript, Three.js + Threlte, Tailwind-free scoped CSS as it is today.
 - Do the phases in order. Run the checks at the end of each phase and commit before starting the next.
 - **Phase 2A changes no visible behaviour.** Nepal must look and animate exactly as it does now. Prove it with screenshot tests before touching anything else.

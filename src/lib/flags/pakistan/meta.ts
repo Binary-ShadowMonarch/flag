@@ -5,22 +5,36 @@ import { pakistanPreview } from './preview';
 
 export const pakistanMeta: FlagMeta = {
 	country: 'Pakistan',
-	officialName: 'Islamic Republic of Pakistan',
+	officialName: 'National Flag of the Islamic Republic of Pakistan',
 	adopted: '1947-08-11',
 	ratio: { w: 3, h: 2 },
 	region: 'asia',
 	difficulty: 3,
-	provenance: 'law',
-	source: {
-		title:
-			'Constituent Assembly of Pakistan Debates, 11 August 1947 — Resolution re: National Flag',
-		url: 'https://www.na.gov.pk/uploads/documents/1434523779_849.pdf'
-	}
+	provenance: 'regulation',
+	checked: '2026-12-28',
+	sources: [
+		{
+			title: 'Cabinet Division flag instructions, 31 Dec 2025, paragraphs 41 and 42',
+			url: 'https://cabinet.gov.pk/SiteImage/Policy/Notification%20Flag%20Rules%2031-12-2025-N.pdf',
+			kind: 'primary',
+			note: 'The published text omits the sentence giving the outer arc radius'
+		},
+		{
+			title: 'Flag of Pakistan: construction',
+			url: 'https://en.wikipedia.org/wiki/Flag_of_Pakistan',
+			kind: 'secondary',
+			note: 'Gives radii 3/10 and 11/40'
+		},
+		{
+			title: 'Flags of the World construction sheet',
+			url: 'https://crwflags.com/fotw/Flags/pk.html',
+			kind: 'secondary'
+		}
+	]
 };
 
 export const pakistanBrand: FlagBrand = {
-	primary: 'green',
-	secondary: 'white'
+	primary: 'green'
 };
 
 export const pakistanIndex: FlagIndexEntry = {

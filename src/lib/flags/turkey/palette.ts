@@ -10,7 +10,7 @@ export const TURKEY_PALETTE: Record<string, PaletteEntry> = {
 	white: {
 		name: 'White',
 		hex: '#FFFFFF',
-		source: 'law',
+		source: 'approximate',
 		meaning: 'The white crescent, star and hoist hem (beyaz) named by the Law and Regulation'
 	}
 };

@@ -12,7 +12,7 @@ export const japanFlag: Flag = {
 	brand: japanBrand,
 	phases: japanCopy.phases,
 	copy: japanCopy,
-	finalizeStepId: 'step-3',
+	finalizeStepId: 'step-1',
 	bounds: japanConstruction.bounds,
 	steps: japanSteps
 };

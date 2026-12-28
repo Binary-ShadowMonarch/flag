@@ -22,10 +22,6 @@ export const turkeySteps = defineSteps(sourceNote, [
 		title: 'Set the 3 : 2 field',
 		explanation:
 			'The Law makes the flag red with a white crescent and star in the shape and proportions of the attached table. Taking the hoist width G as one unit, the length is 3/2 G.',
-		officialText: [
-			'Madde 2: “Türk Bayrağı, bu Kanuna ekli cetvelde gösterilen şekil ve oranlarda olmak kaydıyla beyaz ay - yıldızlı albayraktır.”',
-			'Ekli cetvel: G Genişlik; L Boy 1 1/2 G'
-		],
 		measures: [
 			{ label: 'Width G', value: '1', targets: ['dim-height'] },
 			{ label: 'Length L', value: '3/2 G', targets: ['dim-length'] }
@@ -56,10 +52,6 @@ export const turkeySteps = defineSteps(sourceNote, [
 		title: 'White hem at the hoist',
 		explanation:
 			'The white hoist hem (uçkurluk) is one-thirtieth of the width G. Draw it along the left edge; the red field and the crescent geometry start at its inner seam.',
-		officialText: [
-			'Ekli cetvel: M Uçkurluk genişliği 1/30 G',
-			'Türk Bayrağı Tüzüğü, Madde 4(H): “Uçkurluğun genişliği, Bayrak eninin otuzda biridir.”'
-		],
 		measures: [{ label: 'Hem M', value: '1/30 G', targets: ['dim-hem'] }],
 		maths: [{ label: 'M', formula: 'G / 30', value: '0.0333 G' }],
 		adds: [
@@ -80,10 +72,6 @@ export const turkeySteps = defineSteps(sourceNote, [
 		title: 'Outer crescent circle',
 		explanation:
 			'The outer crescent circle has diameter 1/2 G (radius 1/4 G). Its centre lies on the horizontal axis, 1/2 G from the inner seam of the hem, so at x = 1/30 + 1/2 = 16/30 G.',
-		officialText: [
-			'Ekli cetvel: A Dış ay merkezinin uçkurluktan mesafesi 1/2 G; B Ayın dış dairesi kutru 1/2 G',
-			'Türk Bayrağı Tüzüğü, Madde 4(D): “Ayın dış çemberinin çapı, Bayrak eninin yarısına eşittir, merkezi, uçkurluğun iç kenarından Bayrak eninin yarısına eşit uzaklıktadır.”'
-		],
 		measures: [
 			{ label: 'Centre from seam', value: '1/2 G', targets: ['dim-outer-centre'] },
 			{ label: 'Radius', value: '1/4 G', targets: ['dim-outer-radius', 'outer-circle'] }
@@ -117,11 +105,6 @@ export const turkeySteps = defineSteps(sourceNote, [
 		title: 'Inner circle and crescent horns',
 		explanation:
 			'The inner crescent circle has diameter 2/5 G (radius 1/5 G) and its centre is shifted 1/16 G towards the fly. The two circles intersect at the horn points; the crescent opens towards the fly.',
-		officialText: [
-			'Ekli cetvel: C Ayın iç, dış merkezleri arası 0,0625 G; D Ayın iç dairesinin kutru 0,4 G',
-			'Türk Bayrağı Tüzüğü, Madde 4(C): “Ay, iç ve dış çemberlerinin birbirini kesmesinden meydana gelir.”',
-			'Türk Bayrağı Tüzüğü, Madde 4(E): “Ayın iç çemberinin çapı, Bayrak eninin onda dördüne eşittir, merkezi, dış çember merkezinden uçum yönüne doğru Bayrak eninin 0,0625 katı uzaklıktadır.”'
-		],
 		measures: [
 			{ label: 'Centre shift', value: '1/16 G', targets: ['dim-inner-shift'] },
 			{ label: 'Radius', value: '1/5 G', targets: ['inner-circle'] },
@@ -160,10 +143,6 @@ export const turkeySteps = defineSteps(sourceNote, [
 		title: 'Locate the star circle',
 		explanation:
 			'The star circle has diameter 1/4 G (radius 1/8 G). Its left point lies on the horizontal axis, 1/3 G to the fly side of where the inner circle cuts the axis towards the hoist; that places the left point at 0.7292 G and the centre at 0.8542 G.',
-		officialText: [
-			'Ekli cetvel: E Yıldız dairesinin ayın iç dairesinden olan mesafesi 1/3 G; F Yıldız dairesi kutru 1/4 G',
-			'Türk Bayrağı Tüzüğü, Madde 4(G): “Yıldız, çapı Bayrak eninin dörtte birine eşit olan ve beş eşit parçaya bölündüğü farzedilen bir çemberin bölüşme noktaları birer atlanarak meydana getirilir...”'
-		],
 		measures: [
 			{ label: 'Left point', value: '0.7292 G', targets: ['pt-star-left'] },
 			{ label: 'Circle radius', value: '1/8 G', targets: ['star-circle', 'dim-star-radius'] }
@@ -194,9 +173,6 @@ export const turkeySteps = defineSteps(sourceNote, [
 		title: 'The five-pointed star',
 		explanation:
 			'Divide the star circle into five equal parts and join every second point to form the star; one point lies on the axis facing the hoist. Fill the star white.',
-		officialText: [
-			'Türk Bayrağı Tüzüğü, Madde 4(G): “...beş eşit parçaya bölündüğü farzedilen bir çemberin bölüşme noktaları birer atlanarak meydana getirilir, yıldızın uçlarından biri, Bayrak ekseniyle ayın iki ucundan geçtiği farzedilen çizginin kesiştikleri nokta üzerindedir...”'
-		],
 		measures: [
 			{ label: 'Star points', value: '5', targets: ['fill-star'] },
 			{ label: 'Inner radius', value: '0.382 × R', targets: ['fill-star'] }
@@ -223,10 +199,6 @@ export const turkeySteps = defineSteps(sourceNote, [
 		title: 'Red flag, white crescent and star',
 		explanation:
 			'The red field carries the white crescent and star, with the white hem at the hoist. The Law names the red and white colours without numerical values; the red hex is approximate.',
-		officialText: [
-			'Madde 2: “Türk Bayrağı, bu Kanuna ekli cetvelde gösterilen şekil ve oranlarda olmak kaydıyla beyaz ay - yıldızlı albayraktır.”',
-			'Türk Bayrağı Tüzüğü, Madde 2(B): “Uçkurluk, Bayrağın, ipin geçeceği, beyaz kumaştan, Bayrak enince yapılmış bölümü...”'
-		],
 		measures: [
 			{ label: 'Ratio', value: '3 : 2' },
 			{ label: 'Colours', value: 'Red · White' }

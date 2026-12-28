@@ -94,6 +94,7 @@
 								<code>{item.hex.toUpperCase()}</code>
 							</span>
 							{#if item.meaning}<span class="meaning">{item.meaning}</span>{/if}
+							{#if item.note}<span class="meaning">{item.note}</span>{/if}
 							<span class="source-pill {item.source}">{sourceLabel(item.source)}</span>
 						</span>
 					</li>

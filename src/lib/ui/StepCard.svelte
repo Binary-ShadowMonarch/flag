@@ -143,20 +143,19 @@
 							<p class="clause">{line}</p>
 						{/if}
 					{/each}
-					<p class="source-link">
-						<a href={flag.meta.source.url} target="_blank" rel="noreferrer">
-							{flag.meta.source.title}
-						</a>
-					</p>
 				</div>
 			{:else}
 				<p class="empty" id="official-empty">{strings.stepCard.noOfficialText}</p>
-				<p class="source-link">
-					<a href={flag.meta.source.url} target="_blank" rel="noreferrer">
-						{flag.meta.source.title}
-					</a>
-				</p>
 			{/if}
+			<ul class="source-list">
+				{#each flag.meta.sources as source (source.url)}
+					<li>
+						<a href={source.url} target="_blank" rel="noreferrer">{source.title}</a>
+						<span class="source-kind {source.kind}">{strings.sourceKinds[source.kind]}</span>
+						{#if source.note}<span class="source-note">{source.note}</span>{/if}
+					</li>
+				{/each}
+			</ul>
 		{:else}
 			{#if maths.length > 0}
 				<dl class="maths">
@@ -402,6 +401,52 @@
 		margin: 12px 0 0;
 		font-size: 12px;
 		line-height: 1.45;
+	}
+
+	.source-list {
+		list-style: none;
+		margin: 12px 0 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		font-size: 0.82rem;
+	}
+
+	.source-list li {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 6px;
+	}
+
+	.source-list a {
+		color: var(--accent-ink);
+		text-underline-offset: 2px;
+		overflow-wrap: anywhere;
+	}
+
+	.source-kind {
+		padding: 1px 6px;
+		border: 1px solid var(--line-strong);
+		border-radius: 999px;
+		font-size: 9px;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--ink-soft);
+	}
+
+	.source-kind.primary,
+	.source-kind.government {
+		border-color: transparent;
+		background: var(--accent-soft);
+		color: var(--accent-ink);
+	}
+
+	.source-note {
+		flex-basis: 100%;
+		color: var(--ink-soft);
 	}
 
 	.source-link a {

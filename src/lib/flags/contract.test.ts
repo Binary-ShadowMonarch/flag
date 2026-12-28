@@ -21,8 +21,11 @@ const shapePoints = (shape: Shape): Vec2[] => {
 			return sampleCircle(shape.c, shape.r, 64);
 		case 'point':
 			return [shape.at];
-		case 'fill':
-			return samplePath(shape.path);
+		case 'fill': {
+			const points = samplePath(shape.path);
+			for (const hole of shape.holes ?? []) points.push(...samplePath(hole));
+			return points;
+		}
 	}
 };
 
@@ -136,6 +139,7 @@ describe('flag registry contract', () => {
 					index,
 					fill: {
 						path: item.shape.kind === 'fill' ? item.shape.path : [],
+						...(item.shape.kind === 'fill' && item.shape.holes ? { holes: item.shape.holes } : {}),
 						color: item.shape.kind === 'fill' ? item.shape.color : '',
 						layer: item.shape.kind === 'fill' ? (item.shape.layer ?? 20) : 20
 					}
@@ -145,6 +149,7 @@ describe('flag registry contract', () => {
 			expect(
 				entry.preview.fills.map((fill) => ({
 					path: fill.path,
+					...(fill.holes ? { holes: fill.holes } : {}),
 					color: fill.color,
 					layer: fill.layer ?? 20
 				}))

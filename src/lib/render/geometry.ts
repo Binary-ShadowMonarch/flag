@@ -68,7 +68,9 @@ export const flattenPoints = (points: Vec2[]): number[] => {
 export const fillLayer = (layer?: number): { renderOrder: number; z: number } => {
 	const order = layer ?? 20;
 	return {
-		renderOrder: order,
+		// Keep every fill below strokes, points and labels even when a flag has
+		// dozens of stacked/ordered fills (for example stripes and stars).
+		renderOrder: order - 100,
 		z: Math.min(0.039, Math.max(0.001, order * 0.001))
 	};
 };

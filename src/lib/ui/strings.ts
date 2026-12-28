@@ -17,7 +17,14 @@ export const strings = {
 	identity: {
 		adopted: (year: string) => `Adopted ${year}`,
 		ratioLabel: (ratio: string) => `Ratio ${ratio}`,
-		source: 'Source'
+		source: 'Source',
+		sources: 'Sources',
+		provenance: 'Provenance'
+	},
+	sourceKinds: {
+		primary: 'Primary',
+		government: 'Government',
+		secondary: 'Secondary'
 	},
 	gallery: {
 		title: 'Flag Construction Visualizer',
@@ -63,18 +70,18 @@ export const strings = {
 		uses: 'Uses',
 		measures: 'Measures',
 		highlights: 'Highlights',
-		officialText: 'Official text',
+		sources: 'Sources',
 		source: 'Source',
 		explainer: 'Explainer',
 		tabsLabel: 'Step details',
 		tabs: {
 			explain: 'Explain',
-			official: 'Official text',
+			official: 'Sources',
 			maths: 'Maths'
 		},
 		highlightPoint: (label: string) => `Highlight point ${label} on the canvas`,
 		noOfficialText:
-			'This step adds no new clause; it explains the finished flag using the source above.',
+			'This construction is explained in our own words; it is not a quotation from the source. The sources for this flag are listed below.',
 		noMaths: 'No new formula is introduced in this step.',
 		mathsNote: 'Values are in units of the flag’s base length, as defined in the source.'
 	},
@@ -109,6 +116,7 @@ export const strings = {
 		replay: 'Replay',
 		nextFlag: 'Next flag',
 		close: 'Close summary',
+		approximateNote: 'Approximate screen value',
 		swatchSources: {
 			law: 'Named in law',
 			regulation: 'Named in regulation',
@@ -161,7 +169,8 @@ export const strings = {
 	about: {
 		title: 'About this construction',
 		close: 'Close',
-		sourceLabel: 'Source',
+		sourceLabel: 'Sources',
+		provenanceLabel: 'Basis',
 		controlsTitle: 'Controls',
 		controlsText:
 			'Use Space to play or pause, the left and right arrows to step through clauses, and Home or End to jump to the start or finish. The progress bar can be scrubbed, and the address bar keeps the current clause in ?step=. Press Ctrl/Cmd + K to jump to any flag or step.'

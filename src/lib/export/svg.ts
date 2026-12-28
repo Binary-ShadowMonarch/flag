@@ -7,7 +7,7 @@ import {
 } from '../geometry/primitives';
 import { frame } from '../player/frame';
 import type { DisplayItem } from '../player/types-public';
-import type { Flag, Shape } from '../flags/types';
+import type { Flag, PathCommand, Shape } from '../flags/types';
 import {
 	fillColor,
 	labelColor,
@@ -63,6 +63,25 @@ const labelOffset = (dir: Extract<Shape, { kind: 'point' }>['labelDir']) => {
 	const len = Math.hypot(x, y);
 	return { x: x / len, y: y / len };
 };
+
+const contourData = (path: PathCommand[], coord: (p: Vec2) => string): string => {
+	const points = samplePath(path).map(coord);
+	if (points.length < 3) return '';
+	return `M ${points[0]}${points
+		.slice(1)
+		.map((p) => ` L ${p}`)
+		.join('')} Z`;
+};
+
+const pathData = (
+	path: PathCommand[],
+	holes: PathCommand[][] | undefined,
+	coord: (p: Vec2) => string
+): string =>
+	[path, ...(holes ?? [])]
+		.map((contour) => contourData(contour, coord))
+		.filter(Boolean)
+		.join(' ');
 
 /**
  * Generate a standalone SVG from the same pure display list the canvas paints.
@@ -128,14 +147,10 @@ export const renderFlagSvg = (
 			});
 		for (const item of ghostFills) {
 			if (item.shape.kind !== 'fill') continue;
-			const points = samplePath(item.shape.path).map(coord);
-			if (points.length < 3) continue;
-			parts.push(
-				`<path d="M ${points[0]}${points
-					.slice(1)
-					.map((p) => ` L ${p}`)
-					.join('')} Z" fill="${colors.ink}" fill-opacity="0.06"/>`
-			);
+			const d = pathData(item.shape.path, item.shape.holes, coord);
+			if (!d) continue;
+			const rule = item.shape.holes?.length ? ' fill-rule="evenodd"' : '';
+			parts.push(`<path d="${d}" fill="${colors.ink}" fill-opacity="0.06"${rule}/>`);
 		}
 	}
 
@@ -143,15 +158,13 @@ export const renderFlagSvg = (
 		const shape = item.shape;
 
 		if (shape.kind === 'fill') {
-			const points = samplePath(shape.path).map(coord);
-			if (points.length < 3) continue;
+			const d = pathData(shape.path, shape.holes, coord);
+			if (!d) continue;
 			const alpha =
 				item.progress < 1 ? ` fill-opacity="${(item.opacity * item.progress).toFixed(3)}"` : '';
+			const rule = shape.holes?.length ? ' fill-rule="evenodd"' : '';
 			parts.push(
-				`<path d="M ${points[0]}${points
-					.slice(1)
-					.map((p) => ` L ${p}`)
-					.join('')} Z" fill="${fillColor(shape.color, colors, item.tinted)}"${alpha}/>`
+				`<path d="${d}" fill="${fillColor(shape.color, colors, item.tinted)}"${alpha}${rule}/>`
 			);
 			continue;
 		}

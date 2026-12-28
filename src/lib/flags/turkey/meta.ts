@@ -4,28 +4,36 @@ import { TURKEY_PALETTE } from './palette';
 import { turkeyPreview } from './preview';
 
 export const turkeyMeta: FlagMeta = {
-	country: 'Türkiye',
-	officialName: 'Republic of Türkiye',
-	adopted: '1983-09-22',
+	country: 'Turkey',
+	officialName: 'Turk Bayragi',
+	adopted: '1936-05-29',
 	ratio: { w: 3, h: 2 },
-	region: 'asia',
-	difficulty: 2,
+	region: 'europe',
+	difficulty: 3,
 	provenance: 'law',
-	source: {
-		title: 'Türk Bayrağı Kanunu (Kanun No. 2893) ve Türk Bayrağı Tüzüğü',
-		url: 'https://www.mevzuat.gov.tr/MevzuatMetin/1.5.2893.pdf'
-	},
-	secondarySources: [
+	checked: '2026-12-28',
+	sources: [
 		{
-			title: 'Türk Bayrağı Tüzüğü (Bakanlar Kurulu Kararı 85/9034)',
-			url: 'https://www.mevzuat.gov.tr/MevzuatMetin/2.5.859034.pdf'
+			title: 'Turkish Flag Law No. 2893',
+			url: 'https://www.mevzuat.gov.tr/mevzuatmetin/1.5.2893.pdf',
+			kind: 'primary',
+			note: 'Official text; the dimension values here were taken from the secondary sources below'
+		},
+		{
+			title: 'Flag of Turkey: dimension table',
+			url: 'https://en.wikipedia.org/wiki/Flag_of_Turkey',
+			kind: 'secondary'
+		},
+		{
+			title: 'Flags of the World construction notes',
+			url: 'https://www.crwflags.com/fotw/flags/tr.html',
+			kind: 'secondary'
 		}
 	]
 };
 
 export const turkeyBrand: FlagBrand = {
-	primary: 'red',
-	secondary: 'white'
+	primary: 'red'
 };
 
 export const turkeyIndex: FlagIndexEntry = {

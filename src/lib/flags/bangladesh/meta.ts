@@ -5,16 +5,25 @@ import { bangladeshPreview } from './preview';
 
 export const bangladeshMeta: FlagMeta = {
 	country: 'Bangladesh',
-	officialName: 'People’s Republic of Bangladesh',
-	adopted: '1972',
+	officialName: "National Flag of the People's Republic of Bangladesh",
+	adopted: '1972-01',
 	ratio: { w: 10, h: 6 },
 	region: 'asia',
 	difficulty: 1,
 	provenance: 'regulation',
-	source: {
-		title: 'People’s Republic of Bangladesh Flag Rules, 1972 (Cabinet Division)',
-		url: 'https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-cabinet/2024/12/46535d5fc16448cbac818989258f4562.pdf'
-	}
+	checked: '2026-12-28',
+	sources: [
+		{
+			title: 'Flag Rules 1972, as transcribed by Flags of the World',
+			url: 'https://crwflags.com/FotW/Flags/bd.html',
+			kind: 'secondary'
+		},
+		{
+			title: 'Flag of Bangladesh',
+			url: 'https://en.wikipedia.org/wiki/Flag_of_Bangladesh',
+			kind: 'secondary'
+		}
+	]
 };
 
 export const bangladeshBrand: FlagBrand = {
@@ -30,7 +39,7 @@ export const bangladeshIndex: FlagIndexEntry = {
 	phases: bangladeshCopy.phases,
 	title: bangladeshCopy.title,
 	subtitle: bangladeshCopy.subtitle,
-	stepCount: 6,
+	stepCount: 4,
 	preview: bangladeshPreview
 };
 

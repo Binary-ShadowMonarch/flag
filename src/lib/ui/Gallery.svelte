@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import type { FlagIndexEntry, Provenance, Region } from '../flags/types';
+	import { sourceSearchText } from '../flags/sources';
 	import { load } from '../flags/registry';
 	import { buildTimeline, locateTime } from '../player/timeline';
 	import { readCompletedFlags } from '../progress';
@@ -83,7 +84,7 @@
 				entry.subtitle,
 				entry.meta.country,
 				entry.meta.officialName,
-				entry.meta.source.title
+				sourceSearchText(entry.meta)
 			]
 				.join(' ')
 				.toLowerCase();
