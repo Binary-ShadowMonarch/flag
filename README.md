@@ -1,117 +1,98 @@
-# Flag Construction Visualizer
+<h1 align="center">Flag Construction Visualizer</h1>
 
-An interactive visualizer that builds national flags from the clauses and schedules of their primary legal or regulatory sources. Every point, arc, circle, polygon and fill is computed from the written definitions with no traced artwork. Each clause draws itself on a drafting-table canvas, explains its construction, and can be scrubbed, stepped, replayed or exported.
+<p align="center">
+  Watch national flags take shape, one geometric construction at a time.
+</p>
 
-Currently included: Nepal (24 clauses of Schedule-1 of the Constitution of Nepal), Japan (Act No. 127 of 1999), Bangladesh (Flag Rules, 1972), Türkiye (Flag Law No. 2893 and Regulation 85/9034) and Pakistan (Constituent Assembly Resolution of 11 August 1947). `/` is the gallery; each flag lives at `/flags/<id>`.
+<p align="center">
+  <a href="https://flags.saurabp.com.np/"><strong>Explore the gallery</strong></a> ·
+  <a href="https://flags.saurabp.com.np/flags/nepal?step=23">Try Nepal’s border step</a> ·
+  <a href="docs/flag-authoring.md">Add a flag</a>
+</p>
 
-Built with SvelteKit, Svelte 5 runes, TypeScript, Three.js and [Threlte](https://threlte.xyz), and deployed as a static site with `adapter-static`. There is no backend, database, authentication or CMS.
+<p align="center">
+  <a href="https://github.com/Binary-ShadowMonarch/flag/actions/workflows/ci.yml"><img src="https://github.com/Binary-ShadowMonarch/flag/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-34558b" alt="GNU GPL v3"></a>
+</p>
 
-## Quick start
+[![Nepal at step 23 of 24. The canvas shows the crimson pennants and blue border alongside the step timeline and geometric explanation.](docs/nepal.png)](https://flags.saurabp.com.np/flags/nepal?step=23)
 
-Requires Node.js and pnpm.
+How wide should Nepal’s blue border be? The answer comes from the distance between points **T** and **N** in the moon construction. Open **step 23**, then step back to see where that measurement came from.
+
+The visualizer calculates each point, arc and fill from written specifications. You can follow the explanation, inspect the maths and check the sources behind each construction.
+
+## Explore the flags
+
+| Flag                                                             | Steps | What to look for                                                       |
+| ---------------------------------------------------------------- | ----: | ---------------------------------------------------------------------- |
+| [🇧🇩 Bangladesh](https://flags.saurabp.com.np/flags/bangladesh)   |     5 | The red disc sits slightly toward the hoist.                           |
+| [🇨🇭 Switzerland](https://flags.saurabp.com.np/flags/switzerland) |     5 | A square grid sets the proportions of the cross.                       |
+| [🇮🇳 India](https://flags.saurabp.com.np/flags/india)             |     6 | The Ashoka Chakra divides a circle into 24 spokes.                     |
+| [🇯🇵 Japan](https://flags.saurabp.com.np/flags/japan)             |     6 | The disc diameter is three fifths of the flag’s height.                |
+| [🇺🇸 United States](https://flags.saurabp.com.np/flags/usa)       |     6 | Alternating rows of six and five stars fill the canton.                |
+| [🇵🇰 Pakistan](https://flags.saurabp.com.np/flags/pakistan)       |     7 | Two circles form the crescent beside a tilted star.                    |
+| [🇹🇷 Türkiye](https://flags.saurabp.com.np/flags/turkey)          |     7 | Compare the crescent’s centres with Pakistan’s.                        |
+| [🇳🇵 Nepal](https://flags.saurabp.com.np/flags/nepal)             |    24 | Follow Schedule 1 of the Constitution from the baseline to the border. |
+
+## At the drawing board
+
+- **Inspect a point.** Hover over a point in the explanation to find it on the canvas. Select a construction point on the canvas to revisit the step that defined it.
+- **Compare steps.** Drag the timeline or choose a thumbnail. Switch between **Explain**, **Sources** and **Maths** to see how the drawing relates to the specification.
+- **Share a step.** Copy a link to the current construction stage. A URL ending in `?step=13` opens directly at step 13.
+- **Save the drawing.** Export a PNG of the current view or a self-contained SVG with an optional paper background.
+
+| Shortcut         | Action                       |
+| ---------------- | ---------------------------- |
+| `Ctrl K` / `⌘ K` | Find a flag or step          |
+| `Space`          | Play or pause                |
+| `←` / `→`        | Go back or forward one step  |
+| `Home` / `End`   | Jump to the beginning or end |
+
+The player respects reduced-motion preferences and uses an SVG fallback when WebGL is unavailable. Appearance settings and completion marks stay in your browser.
+
+## Run locally
+
+Use Node.js 26.15.1+ and pnpm 12.29.0+ within their respective major versions.
 
 ```sh
-pnpm install
+git clone https://github.com/Binary-ShadowMonarch/flag.git
+cd flag
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Production checks and build:
+Open [localhost:5173](http://localhost:5173). The app runs entirely in the browser.
+
+<details>
+<summary><strong>Tests and production build</strong></summary>
 
 ```sh
-pnpm check          # svelte-check
-pnpm lint           # Prettier check + ESLint
-pnpm test           # Vitest (geometry, steps, player, SVG export, accents, boundaries)
-pnpm build          # static build in build/
-pnpm check:budgets  # gzipped route/chunk/font budgets and decoder-asset check
-pnpm preview        # serve the production build locally
+pnpm exec playwright install chromium
+pnpm check
+pnpm lint
+pnpm test
+pnpm build
+pnpm check:budgets
+pnpm preview
 ```
 
-## Using the visualizer
+Tests cover geometry, playback, exports and comparisons with reference SVGs. The budget check inspects the production build for oversized JavaScript, fonts and unexpected decoder assets.
 
-### Gallery
+SvelteKit prerenders the gallery and flag routes into `build/`. For static hosting, serve matching `.html` files for extensionless routes and use `200.html` as the fallback. The [GitHub Actions workflow](.github/workflows/ci.yml) publishes successful builds from `main` using the [deployment configuration](deploy/).
 
-- Responsive cards with a live vector preview, name, country, difficulty dots, step count, provenance badge and a completion tick stored in this browser.
-- Search by flag, country or source title; filter by region or difficulty; sort alphabetically or by difficulty.
-- Hovering or focusing a card plays a fast looping preview of the first two seconds of its construction.
-- `Ctrl/Cmd + K` (or the **Jump to** button) opens the command palette to jump to any flag or step by name.
+</details>
 
-### Flag page
+## How the drawing works
 
-- **Identity header:** name, ratio chip, provenance badge, adoption year and a link to the primary source.
-- **Step card tabs:** _Explain_, _Official text_ and _Maths_, with live measurements, point chips and formula rows.
-- **Linked hover:** hover a point chip or measurement in the card to highlight it on the canvas; hover a construction point on the canvas to see how it was defined and click to jump to its step.
-- **Stage toolbar:** zoom in/out/fit, point labels and construction guides. Pinch to zoom and drag to pan on touch devices.
-- **Rail thumbnails:** every step shows a small SVG preview of the drawing at that point.
-- **Playback:** Space plays or pauses, Left/Right arrows step, Home/End jump to the start or finish, and the phase-coloured progress bar can be scrubbed.
-- **Settings:** playback speed, point labels, construction guides, auto-zoom, light/dark appearance, flag colour tint strength (subtle, standard or strong), replay, PNG/SVG export and about/source notes.
-- **Share:** copy a link that keeps the current `?step=N` clause.
-- **Completion:** finishing the last step fades the guides, runs a short highlight sweep and marks the flag completed.
-- **Deep links:** `?step=13` opens clause 13. Out-of-range values are clamped and invalid values are ignored.
-- **Reduced motion:** with `prefers-reduced-motion: reduce`, steps switch instantly, camera/accent transitions are disabled and drawing tools are hidden.
+1. [Flag definitions](src/lib/flags/) combine source notes, dimensions and step scripts. The gallery loads metadata first and fetches the full definition when you open a flag.
+2. [Geometry helpers](src/lib/geometry/) calculate intersections, offsets and shapes. For example, [Nepal’s construction](src/lib/flags/nepal/construction.ts) starts with a baseline of length one.
+3. The [player](src/lib/player/) turns the current step and playback time into a list of drawing instructions.
+4. The [Three.js and Threlte renderer](src/lib/render/) and [SVG exporter](src/lib/export/) read those same instructions, keeping the interactive view and vector output consistent.
 
-The PNG export reads the current canvas (including its current theme, labels, guides and view). The SVG export is generated from the same pure display list as the canvas and is self-contained with an optional paper background.
+## Contribute a flag
 
-## Architecture
+Start with the [flag authoring guide](docs/flag-authoring.md). Include the sources for the construction, explain any approximations and add tests for the geometry. The [registry](src/lib/flags/registry.ts) discovers flag folders automatically.
 
-```
-src/lib/
-  color.ts        sRGB hex parsing, mixing and WCAG contrast helpers
-  accent.ts       OKLCH conversion and flag-colour accent derivation
-  theme-base.ts   neutral light/dark surfaces and ink
-  progress.ts     localStorage completion ticks (try/catch guarded)
-  geometry/       Vec2 helpers, intersections, arc sampling, polygon offset,
-                  regular polygons, stars, rectangles, circles and stripes
-  flags/          Flag/Step/Primitive types, lazy registry and one folder per flag
-    nepal/        computed construction, 24-step script, palette, gallery preview
-    japan/        computed construction, 6-step script, palette, gallery preview
-    bangladesh/   computed construction, 6-step script, palette, gallery preview
-    turkey/       computed construction, 7-step script, palette, gallery preview
-    pakistan/     computed construction, 7-step script, palette, gallery preview
-  player/         renderer-agnostic FlagPlayer state, pure frame() display list,
-                  timeline helpers, URL step parsing
-  render/         Threlte scene (camera, strokes, fills, point markers,
-                  tool indicator), preview/favicon helpers, SVG fallback
-  export/         standalone SVG generator and browser download helpers
-  ui/             Visualizer shell, gallery, command palette, rail, card,
-                  transport, dialogs, themes, strings
-src/routes/       prerendered gallery (/) and /flags/[id] pages, global reset
-scripts/          check-budgets.ts (CI bundle/font/decoder budgets)
-static/           reference SVG fixtures for each flag, subset Noto Sans fonts
-docs/             phase plans and docs/flag-authoring.md
-```
+## License
 
-`geometry`, `flags` and `player` never import Three.js or Threlte. The renderer consumes only generic primitives from the display list, so a new flag is data plus a step script and an SVG export follows automatically. See `docs/flag-authoring.md` for the per-flag checklist and `docs/plan-phase-two.md` for the roadmap.
-
-### Geometry
-
-Section 4 of `docs/plan-phase-one.md` is the source of truth for Nepal's construction. `geometry/primitives.ts` provides the line-line, line-circle and circle-circle intersections, arc sampling and mitred polygon offset; `flags/nepal/construction.ts` derives every point and shape from those definitions (`AB = 1`, y-up, A at the origin). Golden values appear only in tests (tolerance `1e-5`), never in app code. The moon's eight-triangle phase is a named constant (`MOON_RAY_PHASE`), as required by the schedule's interpretive note.
-
-Japan's construction is derived from Schedule item 1 of Act No. 127 of 1999 (`H = 1`, width `3/2 H`, disc diameter `3/5 H`, centred). Its golden values are checked to `1e-6`; the red hex is marked `approximate` because the Act names the colour without numerical values. Both flags are compared against independent SVG fixtures in `static/` by pixel-region sampling in their export tests.
-
-### Flag-colour accents
-
-`accent.ts` converts the flag's primary colour to OKLCH, keeps its hue and chroma, and moves only lightness until it clears the contrast thresholds: `--accent` ≥ 3:1 on paper, `--accent-ink` ≥ 4.5:1 on surface and soft tints, `--accent-contrast` ≥ 4.5:1 on accent fills, `--accent-ring` ≥ 3:1, and `--accent-soft` at 11–14% alpha. Unusable colours (white, pale yellow, grey) fall back to `brand.secondary`, then neutral ink. Light and dark themes are derived separately and covered by unit tests for every registered flag. `@property` registrations transition the CSS tokens; the canvas interpolates its `RenderColors` over the same 400 ms.
-
-### Rendering
-
-- Orthographic front-on camera fitted to `flag.bounds` (or the current step's `focus` when auto-zoom is enabled), with user zoom/pan and eased camera moves.
-- `Line2` / `LineGeometry` / `LineMaterial` strokes for constant pixel widths.
-- `ShapeGeometry` + `MeshBasicMaterial` (`toneMapped: false`) fills, ordered by layer.
-- `@threlte/extras`'s `Text` component is imported directly (not via its barrel) with the self-hosted subset Noto Sans font and a paper-coloured halo. This keeps unused GLTF/Draco/Basis decoders out of the build.
-- Render-on-demand (`renderMode="on-demand"`) with explicit `invalidate()` calls; no frames or tasks run while idle.
-- Device pixel ratio capped at 2.
-- A pen/compass/ruler tip follows the active stroke; reduced motion disables it.
-- Geometries and materials are disposed when primitives are replaced.
-- If WebGL is unavailable, the stage falls back to a static SVG of the current step plus a notice, while all text, controls and exports remain usable.
-
-## Privacy and hosting
-
-Everything is static. The site only fetches its own assets and uses `localStorage` for the theme, flag-colour tint strength and per-browser completion ticks (all guarded with try/catch). Build with `pnpm build` and serve `build/` from any static host; `200.html` is configured as the SPA fallback for adapter-static, and the gallery and flag pages are prerendered.
-
-## Project checks
-
-- Unit and integration tests cover geometry, golden values for every flag, border ratio, step scripts, frame purity, fake-clock player timing, timeline scrubbing, URL parsing, accent derivation and contrast, SVG/reference comparison, no-early-content checks, camera fitting, preview/favicon helpers, export helpers and WebGL detection.
-- Architecture tests enforce the rendering boundary and keep flag-specific names out of generic code; a contract test runs over every registered flag and its gallery preview.
-- `pnpm check:budgets` enforces gzipped JS budgets (gallery ≤ 90 KB, flag route ≤ 320 KB, lazy chunks ≤ 30 KB), fonts under 100 KB total, and no Draco/Basis/WebAssembly decoder assets in the build. CI runs it after `pnpm build`.
-- The self-hosted Noto Sans fonts are subset to Latin, punctuation and the symbols used by the interface (about 19 KB each).
-- Lighthouse accessibility audits score 100 on the gallery and flag pages.
+[GNU General Public License v3.0](LICENSE)
