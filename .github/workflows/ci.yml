@@ -7,6 +7,9 @@ on:
 
 jobs:
   verify:
+    concurrency:
+      group: verify-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -24,3 +27,16 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: pnpm check:budgets
+      - name: Publish verified site
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          DEPLOY_KEY: ${{ secrets.FLAGS_DEPLOY_KEY }}
+          DEPLOY_HOST: ${{ secrets.FLAGS_DEPLOY_HOST }}
+        run: |
+          umask 077
+          key=$(mktemp)
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$key"
+          mkdir -p ~/.ssh
+          echo "$DEPLOY_HOST ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB2fanKo7QICwna5SnPPirqgbiM7FyOqzI0/ZML2Sl3o" >> ~/.ssh/known_hosts
+          tar -C build -czf - . | ssh -o StrictHostKeyChecking=yes -o BatchMode=yes -i "$key" "deploy@$DEPLOY_HOST" publish

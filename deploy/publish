@@ -1,0 +1,43 @@
+#!/usr/bin/python3 -I
+import os
+import shutil
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+os.umask(0o022)
+os.chdir('/srv/flags/site')
+release = Path(tempfile.mkdtemp(dir='.'))
+try:
+    with tarfile.open(fileobj=sys.stdin.buffer, mode='r|gz') as archive:
+        for entry in archive:
+            path = Path(entry.name)
+            if path.is_absolute() or '..' in path.parts:
+                raise ValueError('Invalid path')
+            if entry.isdir():
+                continue
+            if not entry.isfile():
+                raise ValueError('Expected regular files')
+            target = release / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open('xb') as output:
+                shutil.copyfileobj(archive.extractfile(entry), output)
+    for name in ('index.html', '200.html', '_app/version.json'):
+        if not (release / name).stat().st_size:
+            raise ValueError('Incomplete build')
+    release.chmod(0o755)
+    link = Path(release.name + '.link')
+    link.symlink_to(release)
+    link.replace('current')
+except Exception:
+    shutil.rmtree(release)
+    raise
+print('Published', release)
+
+# Keep the previous release for manual rollback.
+releases = sorted((p for p in Path('.').glob('tmp*') if p.is_dir() and not p.is_symlink()),
+                  key=lambda p: p.stat().st_mtime, reverse=True)
+for old in releases[2:]:
+    if not old.samefile('current'):
+        shutil.rmtree(old)
