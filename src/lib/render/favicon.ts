@@ -15,7 +15,8 @@ export const finalPreview = (flag: Flag): FlagPreview => {
 				color: item.shape.color,
 				layer: item.shape.layer ?? 20
 			};
-		});
+		})
+		.sort((a, b) => a.layer - b.layer);
 	return { bounds: flag.bounds, fills };
 };
 

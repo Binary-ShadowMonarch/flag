@@ -39,7 +39,7 @@ export const bangladeshIndex: FlagIndexEntry = {
 	phases: bangladeshCopy.phases,
 	title: bangladeshCopy.title,
 	subtitle: bangladeshCopy.subtitle,
-	stepCount: 4,
+	stepCount: 5,
 	preview: bangladeshPreview
 };
 

@@ -12,7 +12,7 @@ export const usaFlag: Flag = {
 	brand: usaBrand,
 	phases: usaCopy.phases,
 	copy: usaCopy,
-	finalizeStepId: 'step-4',
+	finalizeStepId: 'step-6',
 	bounds: usaConstruction.bounds,
 	steps: usaSteps
 };

@@ -46,16 +46,15 @@ export const turkeySteps = defineSteps(sourceNote, [
 		phase: 'field',
 		title: 'White hem at the hoist',
 		explanation:
-			'The white hoist hem (uçkurluk) is one-thirtieth of the width G. Draw it along the left edge; the red field and the crescent geometry start at its inner seam.',
+			'The white hoist hem (uçkurluk) is one-thirtieth of the width G. Mark its seam along the left edge; the red field and the crescent geometry start at that seam.',
 		measures: [{ label: 'Hem M', value: '1/30 G' }],
 		maths: [{ label: 'M', formula: 'G / 30', value: '0.0333 G' }],
 		adds: [
 			segment('hem-seam', vec(tc.hem, 0), vec(tc.hem, tc.height), {
-				timing: { start: 0, end: 0.7 }
-			}),
-			fillPath('fill-hem', tc.hemPath, 'white', { layer: 20 })
+				timing: { start: 0, end: 1 }
+			})
 		],
-		durationMs: 1300
+		durationMs: 1200
 	},
 	{
 		id: 'step-3',
@@ -150,12 +149,12 @@ export const turkeySteps = defineSteps(sourceNote, [
 		id: 'step-6',
 		clause: 6,
 		phase: 'star',
-		title: 'The five-pointed star',
+		title: 'The five-pointed star outline',
 		explanation:
-			'Divide the star circle into five equal parts and join every second point to form the star; one point lies on the axis facing the hoist. Fill the star white.',
+			'Divide the star circle into five equal parts and join alternating points to outline the star; one point lies on the axis facing the hoist.',
 		measures: [
-			{ label: 'Star points', value: '5', targets: ['fill-star'] },
-			{ label: 'Inner radius', value: '0.382 × R', targets: ['fill-star'] }
+			{ label: 'Star points', value: '5', targets: ['star-edge-0'] },
+			{ label: 'Inner radius', value: '0.382 × R', targets: ['star-edge-0'] }
 		],
 		maths: [
 			{ label: 'Star step angle', formula: '360° / 5', value: '72°' },
@@ -164,31 +163,44 @@ export const turkeySteps = defineSteps(sourceNote, [
 		adds: [
 			...tc.starPoints.map((pointAt, index) =>
 				point(`pt-star-${index}`, pointAt, `S${index + 1}`, 'ne', {
-					timing: { start: index * 0.08, end: index * 0.08 + 0.2 }
+					timing: { start: index * 0.06, end: index * 0.06 + 0.2 }
 				})
 			),
-			fillPath('fill-star', tc.starPath, 'white', { layer: 50 })
+			...tc.starPoints.map((pointAt, index) =>
+				segment(`star-edge-${index}`, pointAt, tc.starPoints[(index + 1) % tc.starPoints.length], {
+					role: 'outline',
+					timing: { start: 0.35 + index * 0.05, end: 0.5 + index * 0.05 }
+				})
+			)
 		],
 		highlights: ['star-circle'],
-		durationMs: 1800
+		durationMs: 2000
 	},
 	{
 		id: 'step-7',
 		clause: 7,
 		phase: 'finish',
-		title: 'Red flag, white crescent and star',
+		title: 'Red field, white crescent and star',
 		explanation:
-			'The red field carries the white crescent and star, with the white hem at the hoist. The Law names the red and white colours without numerical values; the red hex is approximate.',
+			'With the crescent and star outlines complete, fill the red field, the white hem, the white crescent and star. The Law names the red and white colours without numerical values; the red hex is approximate.',
 		measures: [
 			{ label: 'Ratio', value: '3 : 2' },
 			{ label: 'Colours', value: 'Red · White' }
 		],
 		adds: [
-			fillPath('fill-field', tc.field, 'red', { layer: 10 }),
-			fillPath('fill-crescent', tc.outerPath, 'white', { layer: 30 }),
-			fillPath('fill-inner', tc.innerPath, 'red', { layer: 40 })
+			fillPath('fill-field', tc.field, 'red', { layer: 10, timing: { start: 0, end: 0.45 } }),
+			fillPath('fill-hem', tc.hemPath, 'white', { layer: 20, timing: { start: 0.1, end: 0.45 } }),
+			fillPath('fill-crescent', tc.outerPath, 'white', {
+				layer: 30,
+				timing: { start: 0.35, end: 0.7 }
+			}),
+			fillPath('fill-inner', tc.innerPath, 'red', {
+				layer: 40,
+				timing: { start: 0.55, end: 0.85 }
+			}),
+			fillPath('fill-star', tc.starPath, 'white', { layer: 50, timing: { start: 0.75, end: 1 } })
 		],
-		highlights: ['fill-hem', 'fill-star', 'inner-circle'],
-		durationMs: 1800
+		highlights: ['inner-circle', 'star-circle', 'star-edge-0'],
+		durationMs: 2000
 	}
 ]);

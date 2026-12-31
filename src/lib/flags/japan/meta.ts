@@ -38,7 +38,7 @@ export const japanIndex: FlagIndexEntry = {
 	phases: japanCopy.phases,
 	title: japanCopy.title,
 	subtitle: japanCopy.subtitle,
-	stepCount: 3,
+	stepCount: 6,
 	preview: japanPreview
 };
 

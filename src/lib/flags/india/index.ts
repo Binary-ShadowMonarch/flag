@@ -12,7 +12,7 @@ export const indiaFlag: Flag = {
 	brand: indiaBrand,
 	phases: indiaCopy.phases,
 	copy: indiaCopy,
-	finalizeStepId: 'step-3',
+	finalizeStepId: 'step-6',
 	bounds: indiaConstruction.bounds,
 	steps: indiaSteps
 };

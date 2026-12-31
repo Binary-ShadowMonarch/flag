@@ -159,12 +159,12 @@ export const pakistanSteps = defineSteps(sourceNote, [
 		id: 'step-6',
 		clause: 6,
 		phase: 'star',
-		title: 'The five-pointed heraldic star',
+		title: 'The five-pointed heraldic star outline',
 		explanation:
-			'Place the five star points on the circle with one point on the diagonal facing the top-right corner, then join alternating points to make the heraldic star. Its inner vertices are the intersections of those chords.',
+			'Place the five star points on the circle with one point on the diagonal facing the top-right corner, then join alternating points to outline the heraldic star. Its inner vertices are the intersections of those chords.',
 		measures: [
-			{ label: 'Star points', value: '5', targets: ['fill-star'] },
-			{ label: 'Inner radius', value: '0.382 × R', targets: ['fill-star'] }
+			{ label: 'Star points', value: '5', targets: ['star-edge-0'] },
+			{ label: 'Inner radius', value: '0.382 × R', targets: ['star-edge-0'] }
 		],
 		maths: [
 			{ label: 'Point spacing', formula: '360° / 5', value: '72°' },
@@ -173,13 +173,18 @@ export const pakistanSteps = defineSteps(sourceNote, [
 		adds: [
 			...pc.starPoints.map((pointAt, index) =>
 				point(`pt-star-${index}`, pointAt, `S${index + 1}`, 'ne', {
-					timing: { start: index * 0.08, end: index * 0.08 + 0.2 }
+					timing: { start: index * 0.06, end: index * 0.06 + 0.2 }
 				})
 			),
-			fillPath('fill-star', pc.starPath, 'white', { layer: 40 })
+			...pc.starPoints.map((pointAt, index) =>
+				segment(`star-edge-${index}`, pointAt, pc.starPoints[(index + 1) % pc.starPoints.length], {
+					role: 'outline',
+					timing: { start: 0.35 + index * 0.05, end: 0.5 + index * 0.05 }
+				})
+			)
 		],
 		highlights: ['star-circle'],
-		durationMs: 1800
+		durationMs: 2000
 	},
 	{
 		id: 'step-7',
@@ -187,17 +192,27 @@ export const pakistanSteps = defineSteps(sourceNote, [
 		phase: 'finish',
 		title: 'Dark green, white crescent and star',
 		explanation:
-			'The finished flag has the white hoist bar and dark green remainder, with the white crescent and star in the green portion. The Resolution names the colours without numerical values, so the dark green hex is approximate.',
+			'With the crescent and star outlines complete, fill the white hoist bar and dark green remainder, then the white crescent and star. The Resolution names the colours without numerical values, so the dark green hex is approximate.',
 		measures: [
 			{ label: 'Ratio', value: '3 : 2' },
 			{ label: 'Colours', value: 'Dark green · White' }
 		],
 		adds: [
-			fillPath('fill-white-field', pc.whiteField, 'white', { layer: 10 }),
-			fillPath('fill-green-field', pc.greenField, 'green', { layer: 20 }),
-			fillPath('fill-crescent', pc.crescentPath, 'white', { layer: 30 })
+			fillPath('fill-white-field', pc.whiteField, 'white', {
+				layer: 10,
+				timing: { start: 0, end: 0.4 }
+			}),
+			fillPath('fill-green-field', pc.greenField, 'green', {
+				layer: 20,
+				timing: { start: 0.2, end: 0.6 }
+			}),
+			fillPath('fill-crescent', pc.crescentPath, 'white', {
+				layer: 30,
+				timing: { start: 0.45, end: 0.8 }
+			}),
+			fillPath('fill-star', pc.starPath, 'white', { layer: 40, timing: { start: 0.7, end: 1 } })
 		],
-		highlights: ['fill-star', 'outer-arc', 'inner-arc'],
-		durationMs: 1800
+		highlights: ['outer-arc', 'inner-arc', 'star-edge-0'],
+		durationMs: 2000
 	}
 ]);

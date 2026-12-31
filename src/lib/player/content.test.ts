@@ -31,6 +31,14 @@ describe('construction content stays in step order', () => {
 		}
 	});
 
+	it('shows no solid field at the end of step 1', async () => {
+		for (const entry of listMeta()) {
+			const flag = (await load(entry.id))!;
+			const fills = frame(flag, 0, 1).filter((item) => item.shape.kind === 'fill');
+			expect(fills, `${entry.id} step 1`).toHaveLength(0);
+		}
+	});
+
 	it('exports only the primitives present in the frame for each step', async () => {
 		for (const entry of listMeta()) {
 			const flag = (await load(entry.id))!;

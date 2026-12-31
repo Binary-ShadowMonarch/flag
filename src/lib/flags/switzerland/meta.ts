@@ -38,7 +38,7 @@ export const switzerlandIndex: FlagIndexEntry = {
 	phases: switzerlandCopy.phases,
 	title: switzerlandCopy.title,
 	subtitle: switzerlandCopy.subtitle,
-	stepCount: 3,
+	stepCount: 5,
 	preview: switzerlandPreview
 };
 

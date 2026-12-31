@@ -12,7 +12,7 @@ export const switzerlandFlag: Flag = {
 	brand: switzerlandBrand,
 	phases: switzerlandCopy.phases,
 	copy: switzerlandCopy,
-	finalizeStepId: 'step-3',
+	finalizeStepId: 'step-5',
 	bounds: switzerlandConstruction.bounds,
 	steps: switzerlandSteps
 };

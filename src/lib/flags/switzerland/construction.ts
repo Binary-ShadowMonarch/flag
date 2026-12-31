@@ -14,6 +14,7 @@ export type SwitzerlandConstruction = {
 export const SWITZERLAND_HEIGHT = 1;
 export const SWITZERLAND_LENGTH = SWITZERLAND_HEIGHT;
 // 32-unit grid: arms 6 wide and 7 long, margin 6, total span 20.
+export const SWITZERLAND_GRID_UNITS = 32;
 export const SWITZERLAND_CROSS_V_X = 0.40625;
 export const SWITZERLAND_CROSS_V_WIDTH = 0.1875;
 export const SWITZERLAND_CROSS_V_Y = 0.1875;

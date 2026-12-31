@@ -40,7 +40,7 @@ export const usaIndex: FlagIndexEntry = {
 	phases: usaCopy.phases,
 	title: usaCopy.title,
 	subtitle: usaCopy.subtitle,
-	stepCount: 4,
+	stepCount: 6,
 	preview: usaPreview
 };
 
