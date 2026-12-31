@@ -13,7 +13,7 @@ export const switzerlandCopy: FlagCopy = {
 			'Switzerland’s national flag is a square red field with a white cross in the centre. The proportions are fixed by the Coat of Arms Protection Act (SR 232.21). The red is defined by law (Pantone 485 C); the white is approximate.',
 		geometryTitle: 'How it is drawn',
 		geometryText:
-			'The field is a 1:1 square. The free cross has arms that are one fifth of the flag width wide and three fifths long, set back one fifth from each edge. In unit terms (H = 1): the vertical arm spans x from 0.40625 to 0.59375 and y from 0.1875 to 0.8125; the horizontal arm spans x from 0.1875 to 0.8125 and y from 0.40625 to 0.59375. The red is fixed by law; the white is marked approximate.'
+			'The field is a 1:1 square. Each arm of the free cross is one sixth longer than it is wide. On a 32-unit square each arm is 6 units wide and 7 long, leaving a 6-unit margin. In unit terms (H = 1): the vertical arm spans x from 0.40625 to 0.59375 and y from 0.1875 to 0.8125; the horizontal arm spans x from 0.1875 to 0.8125 and y from 0.40625 to 0.59375. The red is fixed by law; the white is marked approximate.'
 	},
 	facts: [
 		'The Swiss flag is square (1:1), one of only two square national flags.',

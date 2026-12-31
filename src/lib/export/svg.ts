@@ -29,7 +29,6 @@ export type SvgOptions = {
 	background?: string;
 	showLabels?: boolean;
 	showGuides?: boolean;
-	showGhost?: boolean;
 	theme?: ThemeOverrides;
 };
 
@@ -132,26 +131,6 @@ export const renderFlagSvg = (
 		parts.push(
 			`<rect width="${width}" height="${height}" fill="${escapeXml(options.background)}"/>`
 		);
-	}
-
-	const showGhost = options.showGhost ?? options.showGuides !== false;
-	const lastStepIndex = flag.steps.length - 1;
-	const isComplete = stepIndex >= lastStepIndex && progress >= 1;
-	if (showGhost && options.showGuides !== false && !isComplete) {
-		const ghostFills = frame(flag, lastStepIndex, 1)
-			.filter((item) => item.shape.kind === 'fill')
-			.sort((a, b) => {
-				const layerA = a.shape.kind === 'fill' ? (a.shape.layer ?? 20) : 20;
-				const layerB = b.shape.kind === 'fill' ? (b.shape.layer ?? 20) : 20;
-				return layerA - layerB;
-			});
-		for (const item of ghostFills) {
-			if (item.shape.kind !== 'fill') continue;
-			const d = pathData(item.shape.path, item.shape.holes, coord);
-			if (!d) continue;
-			const rule = item.shape.holes?.length ? ' fill-rule="evenodd"' : '';
-			parts.push(`<path d="${d}" fill="${colors.ink}" fill-opacity="0.06"${rule}/>`);
-		}
 	}
 
 	for (const item of ordered) {

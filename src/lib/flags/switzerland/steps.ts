@@ -47,11 +47,11 @@ export const switzerlandSteps = defineSteps('', [
 		phase: 'arms',
 		title: 'The arm ratio',
 		explanation:
-			'The cross arms are one fifth of the flag width wide and three fifths long, set back one fifth from each edge. This step sets up the guide lines; the cross is filled in the next step.',
+			'Each arm is one sixth longer than it is wide: 6 by 7 units on a 32-unit square, with a 6-unit margin. This step sets up the guide lines; the cross is filled in the next step.',
 		measures: [
-			{ label: 'arm width', value: '1/5 H' },
-			{ label: 'arm length', value: '3/5 H' },
-			{ label: 'setback', value: '1/5 H' }
+			{ label: 'arm width', value: '3/16 H' },
+			{ label: 'arm length', value: '7/32 H' },
+			{ label: 'setback', value: '3/16 H' }
 		],
 		adds: [
 			segment(

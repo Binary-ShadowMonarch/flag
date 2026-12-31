@@ -13,7 +13,6 @@
 		autoZoom = false,
 		showLabels = true,
 		showGuides = true,
-		showGhost = false,
 		width = 900,
 		height = 640
 	}: {
@@ -24,7 +23,6 @@
 		autoZoom?: boolean;
 		showLabels?: boolean;
 		showGuides?: boolean;
-		showGhost?: boolean;
 		width?: number;
 		height?: number;
 	} = $props();
@@ -55,7 +53,6 @@
 		{autoZoom}
 		{showLabels}
 		{showGuides}
-		{showGhost}
 		{theme}
 		label={flag.copy.title}
 	/>

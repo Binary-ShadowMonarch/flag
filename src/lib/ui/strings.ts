@@ -102,7 +102,6 @@ export const strings = {
 		fit: 'Fit flag to stage',
 		labels: 'Point labels',
 		guides: 'Construction guides',
-		ghost: 'Finished flag silhouette',
 		pointHint: 'Click to jump to this step',
 		pointDefined: (clause: number, title: string) => `Defined in step ${clause}: ${title}`
 	},

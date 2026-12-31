@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { phaseColors } from '../accent';
 	import type { Flag } from '../flags/types';
 	import { phaseLabel } from '../flags/phases';
 	import type { FlagPlayer } from '../player/player.svelte';
@@ -25,15 +24,6 @@
 		timeline.totalMs > 0 ? Math.min(100, Math.max(0, (elapsed / timeline.totalMs) * 100)) : 0
 	);
 	const stepCount = $derived(flag.steps.length);
-	const paletteOrder = $derived(phaseColors(flag));
-	const segmentColors = $derived(
-		timeline.phases.map((phase) => {
-			const index = flag.phases.findIndex((item) => item.id === phase.phase);
-			return index >= 0 && paletteOrder.length > 0
-				? paletteOrder[index % paletteOrder.length]
-				: 'var(--accent)';
-		})
-	);
 	const atStart = $derived(player.stepIndex === 0);
 	const atEnd = $derived(player.stepIndex >= stepCount - 1);
 	const valueText = $derived(
@@ -92,11 +82,10 @@
 	<div class="scrubber">
 		<div class="progress-track" aria-hidden="true">
 			<div class="segments">
-				{#each timeline.phases as phase, index (`${phase.phase}-${phase.startIndex}`)}
+				{#each timeline.phases as phase (`${phase.phase}-${phase.startIndex}`)}
 					<span
 						class="segment"
 						style:flex-grow={phase.durationMs}
-						style:background={segmentColors[index]}
 						title={phaseLabel(flag.phases, phase.phase)}
 					></span>
 				{/each}
@@ -205,6 +194,7 @@
 	}
 
 	.segment {
+		background: var(--line);
 		flex-basis: 0;
 		opacity: 0.55;
 		border-right: 1px solid var(--line-strong);

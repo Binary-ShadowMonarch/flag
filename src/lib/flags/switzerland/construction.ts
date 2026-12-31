@@ -13,12 +13,7 @@ export type SwitzerlandConstruction = {
 
 export const SWITZERLAND_HEIGHT = 1;
 export const SWITZERLAND_LENGTH = SWITZERLAND_HEIGHT;
-// Cross: arm width = 1/5 H = 0.2, arm length = 3/5 H = 0.6, offset from edge = 1/5 H = 0.2
-// Cross vertical: x from 2/5 H to 3/5 H (0.4 to 0.6), y from 1/5 H to 4/5 H (0.2 to 0.8)
-// Wait, the reference uses: x 0.40625-0.59375, y 0.1875-0.8125
-// That's width 0.1875 (3/16), height 0.625 (5/8)
-// And horizontal: x 0.1875-0.8125, y 0.40625-0.59375
-// Width 0.625 (5/8), height 0.1875 (3/16)
+// 32-unit grid: arms 6 wide and 7 long, margin 6, total span 20.
 export const SWITZERLAND_CROSS_V_X = 0.40625;
 export const SWITZERLAND_CROSS_V_WIDTH = 0.1875;
 export const SWITZERLAND_CROSS_V_Y = 0.1875;

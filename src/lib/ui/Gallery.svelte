@@ -140,7 +140,6 @@
 					width: 320,
 					showLabels: false,
 					showGuides: true,
-					showGhost: true,
 					theme: themeCanvas(themeName, entry)
 				});
 				hoverSvg = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;

@@ -20,7 +20,6 @@
 	} from '../export/download';
 	import AboutPanel from './AboutPanel.svelte';
 	import Dialog from './Dialog.svelte';
-	import FinalePanel from './FinalePanel.svelte';
 	import Icon from './Icon.svelte';
 	import SettingsPanel from './SettingsPanel.svelte';
 	import StepCard from './StepCard.svelte';
@@ -51,7 +50,6 @@
 
 	let showLabels = $state(true);
 	let showGuides = $state(true);
-	let showGhost = $state(true);
 	let autoZoom = $state(true);
 	let zoom = $state(1);
 	let pan = $state({ x: 0, y: 0 });
@@ -67,7 +65,6 @@
 	let highlightLabel = $state<string | null>(null);
 	let canvasPoint = $state<CanvasPointInfo | null>(null);
 	let shareCopied = $state(false);
-	let finaleOpen = $state(false);
 	let sweepKey = $state(0);
 	let shareTimer: ReturnType<typeof setTimeout> | undefined;
 	let cardSwipe: { id: number; x: number; y: number } | null = null;
@@ -157,7 +154,6 @@
 			background: canvasTheme.paper,
 			showLabels,
 			showGuides,
-			showGhost: showGhost && showGuides,
 			theme: canvasTheme
 		});
 		downloadTextFile(
@@ -271,7 +267,7 @@
 		}
 	});
 
-	// Record completion and open the finale once the viewer reaches the end.
+	// Record completion and mark it once the viewer reaches the end.
 	let wasAtEnd = false;
 	$effect(() => {
 		if (!browser || !mounted) return;
@@ -279,7 +275,6 @@
 		if (atEnd && !wasAtEnd) {
 			markFlagCompleted(flag.id);
 			sweepKey += 1;
-			finaleOpen = true;
 		}
 		wasAtEnd = atEnd;
 	});
@@ -292,11 +287,6 @@
 
 <main id="main-content" class="app" style={themeStyle(themeName, flag, tintFactor)}>
 	<header class="topbar">
-		<div class="palette-stripe" aria-hidden="true">
-			{#each Object.values(flag.palette) as entry (entry.name)}
-				<span style:background={entry.hex}></span>
-			{/each}
-		</div>
 		<div class="brand">
 			<div class="brand-title-row">
 				<h1>{flag.copy.title}</h1>
@@ -392,7 +382,6 @@
 					{player}
 					{showLabels}
 					{showGuides}
-					{showGhost}
 					{autoZoom}
 					theme={canvasTheme}
 					label={canvasLabel}
@@ -478,16 +467,6 @@
 				>
 					<Icon name="guides" size={18} />
 				</button>
-				<button
-					type="button"
-					class={{ tool: true, active: showGhost }}
-					aria-pressed={showGhost}
-					aria-label={strings.stage.ghost}
-					title={strings.stage.ghost}
-					onclick={() => (showGhost = !showGhost)}
-				>
-					<Icon name="ghost" size={18} />
-				</button>
 			</div>
 
 			{#if canvasPoint}
@@ -554,10 +533,6 @@
 		<AboutPanel {flag} onClose={() => (aboutOpen = false)} />
 	</Dialog>
 
-	<Dialog bind:open={finaleOpen} labelledBy="finale-title">
-		<FinalePanel {flag} onReplay={() => player.replay()} onClose={() => (finaleOpen = false)} />
-	</Dialog>
-
 	<Dialog bind:open={stepSheetOpen} labelledBy="steps-sheet-title" variant="sheet">
 		<div class="sheet-head">
 			<h2 id="steps-sheet-title">{strings.rail.title}</h2>
@@ -614,20 +589,6 @@
 		padding: 8px 14px 10px 20px;
 		background: var(--panel-wash);
 		border-bottom: 1px solid var(--line);
-	}
-
-	.palette-stripe {
-		position: absolute;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		display: flex;
-		height: 4px;
-		overflow: hidden;
-	}
-
-	.palette-stripe span {
-		flex: 1;
 	}
 
 	.brand {

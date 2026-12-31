@@ -81,12 +81,16 @@ export const usaSteps = defineSteps('', [
 			'Fifty stars sit in nine horizontal rows alternating six and five, within the union. This step marks the grid; the stars are filled in the next step.',
 		measures: [{ label: 'stars', value: '50' }],
 		adds: [
-			...uc.stars.map((path, index) => {
-				// Sample the first point of each star path as a guide mark.
-				const pts = path.filter((p) => p.op === 'M');
-				const at = pts.length > 0 ? pts[0].p : vec(0, 0);
-				return point(`pt-star-grid-${index}`, at, `${index + 1}`, 'nw', {
-					timing: { start: index * 0.01, end: index * 0.01 + 0.05 }
+			...Array.from({ length: 9 }, (_, i) => {
+				const y = 1 - ((i + 1) * uc.unionHeight) / 10;
+				return segment(`star-row-${i}`, vec(0, y), vec(uc.unionWidth, y), {
+					timing: { start: i * 0.05, end: i * 0.05 + 0.2 }
+				});
+			}),
+			...Array.from({ length: 11 }, (_, i) => {
+				const x = ((i + 1) * uc.unionWidth) / 12;
+				return segment(`star-col-${i}`, vec(x, 1), vec(x, 1 - uc.unionHeight), {
+					timing: { start: 0.4 + i * 0.04, end: 0.6 + i * 0.04 }
 				});
 			})
 		],

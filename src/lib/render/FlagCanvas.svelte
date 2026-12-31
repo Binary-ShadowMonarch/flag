@@ -16,7 +16,6 @@
 		player,
 		showLabels = true,
 		showGuides = true,
-		showGhost = true,
 		autoZoom = false,
 		theme,
 		label,
@@ -33,7 +32,6 @@
 		player: FlagPlayer;
 		showLabels?: boolean;
 		showGuides?: boolean;
-		showGhost?: boolean;
 		autoZoom?: boolean;
 		theme?: ThemeOverrides;
 		label?: string;
@@ -96,7 +94,6 @@
 			background: theme?.paper ?? '#F6F1E7',
 			showLabels,
 			showGuides,
-			showGhost,
 			theme
 		});
 		return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
@@ -260,7 +257,6 @@
 						{player}
 						{showLabels}
 						{showGuides}
-						{showGhost}
 						{autoZoom}
 						{theme}
 						{zoom}

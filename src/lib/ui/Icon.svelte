@@ -21,7 +21,6 @@
 		| 'fit'
 		| 'label'
 		| 'guides'
-		| 'ghost'
 		| 'share';
 
 	let { name, size = 20 }: { name: IconName; size?: number } = $props();
@@ -103,9 +102,6 @@
 		<path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
 		<circle cx="12" cy="12" r="4.5" />
 		<path d="m14.5 9.5 4 4" />
-	{:else if name === 'ghost'}
-		<path d="M2.8 12S6.5 5.5 12 5.5 21.2 12 21.2 12 17.5 18.5 12 18.5 2.8 12 2.8 12Z" />
-		<circle cx="12" cy="12" r="2.6" />
 	{:else if name === 'share'}
 		<path d="M10 14a4.5 4.5 0 0 0 6.4 0l2.7-2.7A4.5 4.5 0 0 0 12.7 4.9l-1.3 1.3" />
 		<path d="M14 10a4.5 4.5 0 0 0-6.4 0l-2.7 2.7a4.5 4.5 0 0 0 6.4 6.4l1.3-1.3" />

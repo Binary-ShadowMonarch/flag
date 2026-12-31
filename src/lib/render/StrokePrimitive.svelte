@@ -24,12 +24,14 @@
 	let {
 		item,
 		colors,
+		casing = false,
 		pixelToWorld = 0.002,
 		showLabel = true,
 		labelFont = '/fonts/NotoSans-Medium.ttf'
 	}: {
 		item: DisplayItem;
 		colors: RenderColors;
+		casing?: boolean;
 		pixelToWorld?: number;
 		showLabel?: boolean;
 		labelFont?: string;
@@ -118,6 +120,36 @@
 	});
 
 	const dimensionLabelSize = $derived(12 * pixelToWorld);
+	// A paper-coloured casing keeps a guide readable on a field of its own colour.
+	$effect(() => {
+		const main = line;
+		if (!casing || !main) return;
+		const casingMaterial = new LineMaterial({
+			color: colors.paper,
+			linewidth: strokeWidth(item) + 3,
+			worldUnits: false,
+			transparent: true,
+			depthTest: false,
+			depthWrite: false
+		});
+		casingMaterial.resolution.set(
+			Math.max(1, dims.current.width),
+			Math.max(1, dims.current.height)
+		);
+		void item.progress;
+		const under = new Line2(main.geometry, casingMaterial);
+		under.frustumCulled = false;
+		under.renderOrder = STROKE_ORDER - 1;
+		under.position.z = STROKE_Z - 0.001;
+		under.visible = main.visible;
+		scene.add(under);
+		invalidate();
+		return () => {
+			scene.remove(under);
+			casingMaterial.dispose();
+			invalidate();
+		};
+	});
 </script>
 
 {#if dimensionLabel && showLabel}

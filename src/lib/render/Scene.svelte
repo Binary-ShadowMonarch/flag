@@ -28,7 +28,6 @@
 		player,
 		showLabels = true,
 		showGuides = true,
-		showGhost = true,
 		autoZoom = false,
 		theme,
 		zoom = 1,
@@ -44,7 +43,6 @@
 		player: FlagPlayer;
 		showLabels?: boolean;
 		showGuides?: boolean;
-		showGhost?: boolean;
 		autoZoom?: boolean;
 		theme?: ThemeOverrides;
 		zoom?: number;
@@ -102,25 +100,9 @@
 		});
 	});
 
-	const ghostItems = $derived.by((): DisplayItem[] => {
-		if (!showGhost || player.atEnd) return [];
-		const last = flag.steps.length - 1;
-		return frame(flag, last, 1)
-			.filter((item) => item.shape.kind === 'fill')
-			.map((item) => {
-				if (item.shape.kind !== 'fill') throw new Error('unreachable');
-				return {
-					...item,
-					id: `ghost-${item.id}`,
-					shape: { ...item.shape, color: 'ink', layer: -10 },
-					opacity: 0.06,
-					progress: 1,
-					emphasis: 'normal' as const,
-					tinted: false,
-					labelOpacity: 0
-				};
-			});
-	});
+	const hasSolidField = $derived(
+		display.some((item) => item.shape.kind === 'fill' && !item.tinted && item.opacity > 0.5)
+	);
 
 	const activeItem = $derived.by(() => {
 		if (player.reducedMotion) return undefined;
@@ -262,19 +244,20 @@
 />
 <PlayerTask {player} />
 
-{#if ghostItems.length > 0}
-	{#each ghostItems as item (item.id)}
-		<FillPrimitive {item} {colors} />
-	{/each}
-{/if}
-
 {#each shownDisplay as item (item.id)}
 	{#if item.shape.kind === 'fill'}
 		<FillPrimitive {item} {colors} />
 	{:else if item.shape.kind === 'point'}
 		<PointMarker {item} {colors} {pixelToWorld} showLabel={showLabels} {labelFont} />
 	{:else}
-		<StrokePrimitive {item} {colors} {pixelToWorld} showLabel={showLabels} {labelFont} />
+		<StrokePrimitive
+			casing={hasSolidField}
+			{item}
+			{colors}
+			{pixelToWorld}
+			showLabel={showLabels}
+			{labelFont}
+		/>
 	{/if}
 {/each}
 
