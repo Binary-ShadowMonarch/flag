@@ -449,15 +449,6 @@
 		color: var(--ink-soft);
 	}
 
-	.source-link a {
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
-		color: var(--accent-ink);
-		text-underline-offset: 3px;
-		overflow-wrap: anywhere;
-	}
-
 	.maths {
 		display: flex;
 		flex-direction: column;

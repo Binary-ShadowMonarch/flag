@@ -1,10 +1,4 @@
-import {
-	expandBox,
-	partialPolyline,
-	samplePath,
-	type Box,
-	type Vec2
-} from '../geometry/primitives';
+import { expandBox, samplePath, type Box, type Vec2 } from '../geometry/primitives';
 import { frame } from '../player/frame';
 import type { DisplayItem } from '../player/types-public';
 import type { Flag, PathCommand, Shape } from '../flags/types';
@@ -17,7 +11,7 @@ import {
 	strokeWidth,
 	type ThemeOverrides
 } from '../render/colors';
-import { dimensionLayout, strokePolyline, type StrokeShape } from '../render/geometry';
+import { strokePolyline, type StrokeShape } from '../render/geometry';
 
 export type SvgOptions = {
 	/** Output width in CSS pixels. Height follows the view box aspect unless set. */
@@ -37,7 +31,6 @@ const FILL_BASE_ORDER = 10;
 const itemOrder = (item: DisplayItem): number => {
 	if (item.shape.kind === 'fill') return FILL_BASE_ORDER + (item.shape.layer ?? 20);
 	if (item.shape.kind === 'point') return 100;
-	if (item.shape.kind === 'dimension') return 90;
 	return 80;
 };
 
@@ -114,9 +107,7 @@ export const renderFlagSvg = (
 
 	let list = frame(flag, stepIndex, progress);
 	if (options.showGuides === false) {
-		list = list.filter(
-			(item) => item.role !== 'guide' && item.role !== 'outline' && item.shape.kind !== 'dimension'
-		);
+		list = list.filter((item) => item.role !== 'guide' && item.role !== 'outline');
 	}
 	const ordered = list
 		.map((item, index) => ({ item, index, order: itemOrder(item) }))
@@ -163,28 +154,6 @@ export const renderFlagSvg = (
 				const baseline = dir.y > 0.2 ? 'auto' : dir.y < -0.2 ? 'hanging' : 'central';
 				parts.push(
 					`<text x="${lx.toFixed(2)}" y="${ly.toFixed(2)}" font-family="Noto Sans, sans-serif" font-size="${(13 * ui).toFixed(2)}" font-weight="500" fill="${labelColor(item, colors)}" fill-opacity="${(item.labelOpacity * item.opacity).toFixed(3)}" stroke="${colors.paper}" stroke-width="${(3 * ui).toFixed(2)}" stroke-opacity="${(item.labelOpacity * item.opacity).toFixed(3)}" paint-order="stroke" text-anchor="${anchor}" dominant-baseline="${baseline}">${escapeXml(shape.label)}</text>`
-				);
-			}
-			continue;
-		}
-
-		if (shape.kind === 'dimension') {
-			const layout = dimensionLayout(shape);
-			const points = partialPolyline(layout.points, item.progress).map(coord);
-			if (points.length >= 2) {
-				parts.push(
-					`<path d="M ${points[0]}${points
-						.slice(1)
-						.map((p) => ` L ${p}`)
-						.join(
-							''
-						)}" fill="none" stroke="${strokeColor(item, colors)}" stroke-width="${(strokeWidth(item) * ui).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round" opacity="${item.opacity.toFixed(3)}"/>`
-				);
-			}
-			if (options.showLabels !== false && item.labelOpacity > 0.01) {
-				const at = project(layout.labelAt);
-				parts.push(
-					`<text x="${at.x.toFixed(2)}" y="${at.y.toFixed(2)}" font-family="Noto Sans, sans-serif" font-size="${(12 * ui).toFixed(2)}" font-weight="600" fill="${labelColor(item, colors)}" fill-opacity="${(item.labelOpacity * item.opacity).toFixed(3)}" stroke="${colors.paper}" stroke-width="${(3 * ui).toFixed(2)}" stroke-opacity="${(item.labelOpacity * item.opacity).toFixed(3)}" paint-order="stroke" text-anchor="middle" dominant-baseline="auto">${escapeXml(shape.label)}</text>`
 				);
 			}
 			continue;

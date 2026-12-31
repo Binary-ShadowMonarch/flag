@@ -40,16 +40,16 @@ pnpm preview        # serve the production build locally
 - **Identity header:** name, ratio chip, provenance badge, adoption year and a link to the primary source.
 - **Step card tabs:** _Explain_, _Official text_ and _Maths_, with live measurements, point chips and formula rows.
 - **Linked hover:** hover a point chip or measurement in the card to highlight it on the canvas; hover a construction point on the canvas to see how it was defined and click to jump to its step.
-- **Stage toolbar:** zoom in/out/fit, point labels, construction guides and the ghost silhouette of the finished flag. Pinch to zoom and drag to pan on touch devices.
+- **Stage toolbar:** zoom in/out/fit, point labels and construction guides. Pinch to zoom and drag to pan on touch devices.
 - **Rail thumbnails:** every step shows a small SVG preview of the drawing at that point.
 - **Playback:** Space plays or pauses, Left/Right arrows step, Home/End jump to the start or finish, and the phase-coloured progress bar can be scrubbed.
 - **Settings:** playback speed, point labels, construction guides, auto-zoom, light/dark appearance, flag colour tint strength (subtle, standard or strong), replay, PNG/SVG export and about/source notes.
 - **Share:** copy a link that keeps the current `?step=N` clause.
-- **Finale:** finishing the last step fades the guides, runs a short highlight sweep, marks the flag completed and opens a summary of colours, proportions, adoption date and notes, with _Replay_ and _Next flag_.
+- **Completion:** finishing the last step fades the guides, runs a short highlight sweep and marks the flag completed.
 - **Deep links:** `?step=13` opens clause 13. Out-of-range values are clamped and invalid values are ignored.
 - **Reduced motion:** with `prefers-reduced-motion: reduce`, steps switch instantly, camera/accent transitions are disabled and drawing tools are hidden.
 
-The PNG export reads the current canvas (including its current theme, labels, guides and view). The SVG export is generated from the same pure display list as the canvas and is self-contained with an optional paper background; the ghost silhouette is included only when guides are included.
+The PNG export reads the current canvas (including its current theme, labels, guides and view). The SVG export is generated from the same pure display list as the canvas and is self-contained with an optional paper background.
 
 ## Architecture
 
@@ -69,10 +69,10 @@ src/lib/
     pakistan/     computed construction, 7-step script, palette, gallery preview
   player/         renderer-agnostic FlagPlayer state, pure frame() display list,
                   timeline helpers, URL step parsing
-  render/         Threlte scene (camera, strokes, fills, point markers, dimensions,
+  render/         Threlte scene (camera, strokes, fills, point markers,
                   tool indicator), preview/favicon helpers, SVG fallback
   export/         standalone SVG generator and browser download helpers
-  ui/             Visualizer shell, gallery, command palette, finale, rail, card,
+  ui/             Visualizer shell, gallery, command palette, rail, card,
                   transport, dialogs, themes, strings
 src/routes/       prerendered gallery (/) and /flags/[id] pages, global reset
 scripts/          check-budgets.ts (CI bundle/font/decoder budgets)
@@ -95,8 +95,8 @@ Japan's construction is derived from Schedule item 1 of Act No. 127 of 1999 (`H 
 ### Rendering
 
 - Orthographic front-on camera fitted to `flag.bounds` (or the current step's `focus` when auto-zoom is enabled), with user zoom/pan and eased camera moves.
-- `Line2` / `LineGeometry` / `LineMaterial` strokes for constant pixel widths, plus dimension brackets and labels.
-- `ShapeGeometry` + `MeshBasicMaterial` (`toneMapped: false`) fills, ordered by layer; a faint 6% ink ghost silhouette of the finished flag sits behind construction.
+- `Line2` / `LineGeometry` / `LineMaterial` strokes for constant pixel widths.
+- `ShapeGeometry` + `MeshBasicMaterial` (`toneMapped: false`) fills, ordered by layer.
 - `@threlte/extras`'s `Text` component is imported directly (not via its barrel) with the self-hosted subset Noto Sans font and a paper-coloured halo. This keeps unused GLTF/Draco/Basis decoders out of the build.
 - Render-on-demand (`renderMode="on-demand"`) with explicit `invalidate()` calls; no frames or tasks run while idle.
 - Device pixel ratio capped at 2.
@@ -110,7 +110,7 @@ Everything is static. The site only fetches its own assets and uses `localStorag
 
 ## Project checks
 
-- Unit and integration tests cover geometry, golden values for every flag, border ratio, step scripts, frame purity, fake-clock player timing, timeline scrubbing, URL parsing, accent derivation and contrast, SVG/reference comparison, dimensions/ghost export, camera fitting, preview/favicon helpers, export helpers and WebGL detection.
+- Unit and integration tests cover geometry, golden values for every flag, border ratio, step scripts, frame purity, fake-clock player timing, timeline scrubbing, URL parsing, accent derivation and contrast, SVG/reference comparison, no-early-content checks, camera fitting, preview/favicon helpers, export helpers and WebGL detection.
 - Architecture tests enforce the rendering boundary and keep flag-specific names out of generic code; a contract test runs over every registered flag and its gallery preview.
 - `pnpm check:budgets` enforces gzipped JS budgets (gallery ≤ 90 KB, flag route ≤ 320 KB, lazy chunks ≤ 30 KB), fonts under 100 KB total, and no Draco/Basis/WebAssembly decoder assets in the build. CI runs it after `pnpm build`.
 - The self-hosted Noto Sans fonts are subset to Latin, punctuation and the symbols used by the interface (about 19 KB each).

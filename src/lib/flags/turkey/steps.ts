@@ -1,5 +1,5 @@
 import { vec } from '../../geometry/primitives';
-import { circle, defineSteps, dimension, fillPath, point, segment } from '../step-builder';
+import { circle, defineSteps, fillPath, point, segment } from '../step-builder';
 import { turkeyConstruction as tc } from './construction';
 
 const corners = {
@@ -23,8 +23,8 @@ export const turkeySteps = defineSteps(sourceNote, [
 		explanation:
 			'The Law makes the flag red with a white crescent and star in the shape and proportions of the attached table. Taking the hoist width G as one unit, the length is 3/2 G.',
 		measures: [
-			{ label: 'Width G', value: '1', targets: ['dim-height'] },
-			{ label: 'Length L', value: '3/2 G', targets: ['dim-length'] }
+			{ label: 'Width G', value: '1' },
+			{ label: 'Length L', value: '3/2 G' }
 		],
 		maths: [{ label: 'L', formula: '(3/2) G', value: '1.5 G' }],
 		adds: [
@@ -36,12 +36,6 @@ export const turkeySteps = defineSteps(sourceNote, [
 			segment('edge-top', corners.C, corners.D, { timing: { start: 0.5, end: 0.75 } }),
 			point('pt-D', corners.D, 'D', 'nw', { timing: { start: 0.7, end: 0.85 } }),
 			segment('edge-left', corners.D, corners.A, { timing: { start: 0.75, end: 1 } }),
-			dimension('dim-length', corners.A, corners.B, '3/2 G', -0.14, {
-				timing: { start: 0.7, end: 1 }
-			}),
-			dimension('dim-height', corners.A, corners.D, 'G', 0.14, {
-				timing: { start: 0.7, end: 1 }
-			})
 		],
 		durationMs: 1500
 	},
@@ -52,16 +46,13 @@ export const turkeySteps = defineSteps(sourceNote, [
 		title: 'White hem at the hoist',
 		explanation:
 			'The white hoist hem (uçkurluk) is one-thirtieth of the width G. Draw it along the left edge; the red field and the crescent geometry start at its inner seam.',
-		measures: [{ label: 'Hem M', value: '1/30 G', targets: ['dim-hem'] }],
+		measures: [{ label: 'Hem M', value: '1/30 G' }],
 		maths: [{ label: 'M', formula: 'G / 30', value: '0.0333 G' }],
 		adds: [
 			segment('hem-seam', vec(tc.hem, 0), vec(tc.hem, tc.height), {
 				timing: { start: 0, end: 0.7 }
 			}),
 			fillPath('fill-hem', tc.hemPath, 'white', { layer: 20 }),
-			dimension('dim-hem', corners.A, vec(tc.hem, 0), '1/30 G', -0.2, {
-				timing: { start: 0.6, end: 1 }
-			})
 		],
 		durationMs: 1300
 	},
@@ -73,8 +64,8 @@ export const turkeySteps = defineSteps(sourceNote, [
 		explanation:
 			'The outer crescent circle has diameter 1/2 G (radius 1/4 G). Its centre lies on the horizontal axis, 1/2 G from the inner seam of the hem, so at x = 1/30 + 1/2 = 16/30 G.',
 		measures: [
-			{ label: 'Centre from seam', value: '1/2 G', targets: ['dim-outer-centre'] },
-			{ label: 'Radius', value: '1/4 G', targets: ['dim-outer-radius', 'outer-circle'] }
+			{ label: 'Centre from seam', value: '1/2 G' },
+			{ label: 'Radius', value: '1/4 G', targets: ['outer-circle'] }
 		],
 		maths: [
 			{ label: 'Outer centre x', formula: 'M + A', value: '16/30 G' },
@@ -89,12 +80,6 @@ export const turkeySteps = defineSteps(sourceNote, [
 			segment('outer-radius', outer.c, vec(outer.c.x + outer.r, outer.c.y), {
 				timing: { start: 0.65, end: 1 }
 			}),
-			dimension('dim-outer-centre', vec(tc.hem, outer.c.y), outer.c, '1/2 G', 0.17, {
-				timing: { start: 0.7, end: 1 }
-			}),
-			dimension('dim-outer-radius', outer.c, vec(outer.c.x + outer.r, outer.c.y), '1/4 G', -0.33, {
-				timing: { start: 0.75, end: 1 }
-			})
 		],
 		durationMs: 1800
 	},
@@ -106,7 +91,7 @@ export const turkeySteps = defineSteps(sourceNote, [
 		explanation:
 			'The inner crescent circle has diameter 2/5 G (radius 1/5 G) and its centre is shifted 1/16 G towards the fly. The two circles intersect at the horn points; the crescent opens towards the fly.',
 		measures: [
-			{ label: 'Centre shift', value: '1/16 G', targets: ['dim-inner-shift'] },
+			{ label: 'Centre shift', value: '1/16 G' },
 			{ label: 'Radius', value: '1/5 G', targets: ['inner-circle'] },
 			{ label: 'Horn line', value: '279/800 G', targets: ['horn-line'] }
 		],
@@ -129,9 +114,6 @@ export const turkeySteps = defineSteps(sourceNote, [
 			segment('horn-line', vec(tc.hornLineX, 0.2), vec(tc.hornLineX, 0.8), {
 				timing: { start: 0.7, end: 1 }
 			}),
-			dimension('dim-inner-shift', outer.c, inner.c, '1/16 G', 0.17, {
-				timing: { start: 0.75, end: 1 }
-			})
 		],
 		highlights: ['outer-circle', 'pt-outer'],
 		durationMs: 1900
@@ -145,7 +127,7 @@ export const turkeySteps = defineSteps(sourceNote, [
 			'The star circle has diameter 1/4 G (radius 1/8 G). Its left point lies on the horizontal axis, 1/3 G to the fly side of where the inner circle cuts the axis towards the hoist; that places the left point at 0.7292 G and the centre at 0.8542 G.',
 		measures: [
 			{ label: 'Left point', value: '0.7292 G', targets: ['pt-star-left'] },
-			{ label: 'Circle radius', value: '1/8 G', targets: ['star-circle', 'dim-star-radius'] }
+			{ label: 'Circle radius', value: '1/8 G', targets: ['star-circle'] }
 		],
 		maths: [
 			{ label: 'Star left point x', formula: 'inner x − D/2 + E', value: '0.7292 G' },
@@ -159,9 +141,6 @@ export const turkeySteps = defineSteps(sourceNote, [
 				role: 'outline',
 				timing: { start: 0.2, end: 0.8 }
 			}),
-			dimension('dim-star-radius', star.c, vec(star.c.x + star.r, star.c.y), '1/8 G', -0.3, {
-				timing: { start: 0.75, end: 1 }
-			})
 		],
 		highlights: ['horn-line', 'inner-circle'],
 		durationMs: 1700

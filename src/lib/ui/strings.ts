@@ -105,23 +105,6 @@ export const strings = {
 		pointHint: 'Click to jump to this step',
 		pointDefined: (clause: number, title: string) => `Defined in step ${clause}: ${title}`
 	},
-	finale: {
-		title: 'Construction complete',
-		subtitle: (title: string) => `You have drawn the ${title}.`,
-		colours: 'Colours',
-		proportions: 'Proportions',
-		adopted: 'Adopted',
-		facts: 'Notes',
-		replay: 'Replay',
-		nextFlag: 'Next flag',
-		close: 'Close summary',
-		approximateNote: 'Approximate screen value',
-		swatchSources: {
-			law: 'Named in law',
-			regulation: 'Named in regulation',
-			approximate: 'Approximate value'
-		}
-	},
 	commandPalette: {
 		title: 'Jump to a flag or step',
 		placeholder: 'Search flags and steps…',

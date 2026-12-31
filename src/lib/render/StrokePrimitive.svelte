@@ -2,7 +2,6 @@
 	import { untrack } from 'svelte';
 	import { fromStore } from 'svelte/store';
 	import { useThrelte } from '@threlte/core';
-	import Text from '@threlte/extras/text';
 	import { Line2 } from 'three/addons/lines/Line2.js';
 	import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 	import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
@@ -10,31 +9,21 @@
 	import type { RenderColors } from './colors';
 	import { mixHex, strokeColor, strokeWidth } from './colors';
 	import {
-		LABEL_ORDER,
-		LABEL_Z,
 		STROKE_ORDER,
 		STROKE_Z,
-		dimensionLayout,
 		flattenPoints,
 		strokePolyline,
 		type StrokeShape
 	} from './geometry';
-	import { labelColor } from './colors';
 
 	let {
 		item,
 		colors,
-		casing = false,
-		pixelToWorld = 0.002,
-		showLabel = true,
-		labelFont = '/fonts/NotoSans-Medium.ttf'
+		casing = false
 	}: {
 		item: DisplayItem;
 		colors: RenderColors;
 		casing?: boolean;
-		pixelToWorld?: number;
-		showLabel?: boolean;
-		labelFont?: string;
 	} = $props();
 
 	const { scene, invalidate, size } = useThrelte();
@@ -111,15 +100,6 @@
 		invalidate();
 	});
 
-	const dimensionLabel = $derived.by(() => {
-		if (item.shape.kind !== 'dimension') return null;
-		const layout = dimensionLayout(item.shape);
-		const opacity = item.opacity * item.labelOpacity;
-		if (opacity <= 0.01) return null;
-		return { text: item.shape.label, at: layout.labelAt, opacity };
-	});
-
-	const dimensionLabelSize = $derived(12 * pixelToWorld);
 	// A paper-coloured casing keeps a guide readable on a field of its own colour.
 	$effect(() => {
 		const main = line;
@@ -151,21 +131,3 @@
 		};
 	});
 </script>
-
-{#if dimensionLabel && showLabel}
-	<Text
-		text={dimensionLabel.text}
-		font={labelFont}
-		fontSize={dimensionLabelSize}
-		position={[dimensionLabel.at.x, dimensionLabel.at.y, LABEL_Z]}
-		anchorX="center"
-		anchorY="bottom"
-		color={labelColor(item, colors)}
-		fillOpacity={dimensionLabel.opacity}
-		outlineWidth="12%"
-		outlineColor={colors.paper}
-		outlineOpacity={dimensionLabel.opacity}
-		renderOrder={LABEL_ORDER}
-		depthOffset={-1}
-	/>
-{/if}

@@ -53,9 +53,6 @@ export const frame = (flag: Flag, rawStepIndex: number, rawProgress: number): Di
 	const display: DisplayItem[] = [];
 
 	for (const { primitive, stepIndex: itemStepIndex } of collected) {
-		// Measurements are listed in the step card; as brackets they read as extra outlines.
-		if (primitive.shape.kind === 'dimension') continue;
-
 		const isCurrent = itemStepIndex === stepIndex;
 		const draw = isCurrent ? localProgress(primitive, progress) : 1;
 		if (draw <= 0) continue;

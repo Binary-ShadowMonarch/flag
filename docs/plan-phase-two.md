@@ -28,7 +28,7 @@ Checked by installing, running tests, building, and screenshotting the app at 14
 | 2   | `svelte.config.js` still exists (with `adapter-node`). In my environment SvelteKit 3.5.3 stopped with `config_file_unsupported` until it was removed; the real config is in `vite.config.ts`                                                                                                            | Delete it                                                                                                                                                                                                                                         |
 | 3   | `PLAN.md` in the repo root is the old phase-one plan                                                                                                                                                                                                                                                    | Move both plans into `docs/`                                                                                                                                                                                                                      |
 | 4   | Size. The flag page's main chunk is 979 KB (about 265 KB gzipped; roughly 320 KB gzipped JS in total). The build also emits about 1.9 MB of Draco and Basis decoder files that this app never uses, and the two Noto Sans TTFs are 1.2 MB                                                               | Import only what is used from `@threlte/extras` (the app uses `Text`) and check whether the barrel import is what pulls in the decoders; subset the fonts to Latin and aim for under 100 KB; the gallery must not load Three.js at all (phase 2G) |
-| 5   | Step 1 shows a nearly empty stage with a short line at the bottom                                                                                                                                                                                                                                       | Add the ghost silhouette (section 6.4)                                                                                                                                                                                                            |
+| 5   | Step 1 shows a nearly empty stage with a short line at the bottom                                                                                                                                                                                                                                       | Build outlines and construction lines before fills (phase three)                                                                                                                                                                                  |
 | 6   | Moon ray rotation is still the interpretation from phase one                                                                                                                                                                                                                                            | Keep it as one named constant and compare it with an authoritative drawing                                                                                                                                                                        |
 
 ### Nepal-specific code in generic layers
@@ -50,7 +50,7 @@ These break as soon as a second flag exists.
 
 1. **More flags**, each explained step by step from its official legal or regulatory construction, like Nepal's Schedule-1.
 2. **Flag selection changes the interface colours**: the accent takes the colours of the chosen flag.
-3. **A much richer interface**: gallery, live measurements, hover links between text and drawing, step thumbnails, a finale.
+3. **A much richer interface**: gallery, live measurements, hover links between text and drawing, step thumbnails.
 
 ## 3. Key decisions
 
@@ -191,21 +191,13 @@ Run it for light and dark separately. If the primary colour is white, pale yello
 
 - **Identity header:** flag name, adopted year, ratio chip (for example `2:3`), provenance badge, link to the source.
 - **Step card tabs:** _Explain_ · _Official text_ · _Maths_. _Maths_ lists the formula for each new point or length, for example `T = RS ∩ HI`, and its value in units of the base length.
-- **Live measurements:** each step can declare `measures` such as `AB = 1`, `radius = 3/10 H`. Show them in the card and as dimension lines on the canvas (`dimension` shape), fading in with the step.
+- **Live measurements:** each step can declare `measures` such as `AB = 1`, `radius = 3/10 H`. Show them in the card.
 - **Linked hover:** hovering a letter or measurement in the card highlights the matching primitive on the canvas. Hovering a point on the canvas shows how it was defined and jumps to the step where it appeared.
 - **Rail thumbnails:** each step in the rail shows a tiny preview of the drawing at that step (built from `frame()`, rendered as SVG).
-- **Stage toolbar:** zoom in/out/fit, labels, guides, ghost silhouette. Pinch and drag on touch devices.
+- **Stage toolbar:** zoom in/out/fit, labels, guides. Pinch and drag on touch devices.
 - **Mobile:** swipe left/right on the stage or card changes step; the step card becomes a bottom sheet with a drag handle.
 - **Command palette** (`Ctrl/Cmd+K`): jump to any flag or step by name.
 - **Share:** copy a link with `?step=`; export PNG and SVG keep working for every flag.
-
-### 6.3 Finale
-
-When the last step completes: guides dissolve, the flag gets a short highlight sweep, and a summary panel opens with: the colours (name, hex, meaning, and whether the value comes from law or is approximate), the proportions, adoption date, and two or three facts. Include a _Replay_ and _Next flag_ button. Mark the flag completed.
-
-### 6.4 Ghost silhouette
-
-A faint outline of the finished flag (about 6% ink, toggle in the toolbar, on by default) so step 1 never looks empty and viewers see what is being built. Included in exports only when guides are included.
 
 ### 6.5 Drawing tools
 
@@ -302,13 +294,9 @@ Two cross-checks from the law's dimension table must hold: the distance from the
 | **2E**            | Section 6                                                                   | All items in 6.1 to 6.5 present; keyboard and mobile checks pass                                                                                                                                                                                                          |
 | **2F**            | **Bangladesh, Turkey, Pakistan** through the checklist                      | Each flag has `NOTES.md`, golden tests, reference screenshot                                                                                                                                                                                                              |
 | **2G**            | Polish: font subset, bundle review, accessibility audit, README, deployment | Lighthouse accessibility ≥ 95 on gallery and flag page; fonts under 100 KB; no Draco or Basis files in the build; gallery route loads no Three.js; flag route JS no larger than today's roughly 320 KB gzipped (aim lower), with the flag's own chunk under 30 KB gzipped |
-| **2H** (optional) | Batch 2 flags; 3D finale; practice mode                                     | Each stands alone and can be dropped without affecting the rest                                                                                                                                                                                                           |
+| **2H** (optional) | Batch 2 flags; practice mode                                                | Each stands alone and can be dropped without affecting the rest                                                                                                                                                                                                           |
 
-### 8.1 Optional 3D finale (2H)
-
-A "Fly it" button after the finale. Render the final fills (no guides, no labels, transparent background) to a texture, apply it to a subdivided plane, move it with a vertex shader, and switch to a perspective camera. The flag's edge must stay correct for non-rectangular flags such as Nepal's: use the texture's alpha. Pause the wave when the tab is hidden.
-
-### 8.2 Optional practice mode (2H)
+### 8.1 Optional practice mode (2H)
 
 "Try it yourself" replays a step with the points hidden; the viewer clicks where they think the point goes and the app shows the distance from the true location. Keep it per step, with no scores stored anywhere.
 
@@ -326,7 +314,7 @@ A "Fly it" button after the finale. Render the final fills (no guides, no labels
 | Risk or question                                                  | Handling                                                                                                            |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | Colour intent of "fill accent"                                    | Reading in section 3. Tell me if you meant something else, such as filling the whole stage background with the flag |
-| Laws that give no colours                                         | Marked `approximate` and shown that way in the finale                                                               |
+| Laws that give no colours                                         | Marked `approximate` and labelled with their source in the About panel                                              |
 | Ambiguous geometry (moon rays in Nepal, Turkish star orientation) | Record the choice in `NOTES.md`, keep it as one constant, compare with an authoritative drawing                     |
 | Unofficial or secondary construction sheets                       | Only used to cross-check; label provenance honestly                                                                 |
 | Too many flags making the gallery heavy                           | Index is small and flag chunks are lazy; previews drawn from data                                                   |

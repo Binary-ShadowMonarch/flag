@@ -13,7 +13,6 @@ import type { Flag, Shape } from './types';
 const shapePoints = (shape: Shape): Vec2[] => {
 	switch (shape.kind) {
 		case 'segment':
-		case 'dimension':
 			return [shape.a, shape.b];
 		case 'arc':
 			return sampleArc(shape.c, shape.r, shape.from, shape.to);

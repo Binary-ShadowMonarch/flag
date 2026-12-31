@@ -1,5 +1,5 @@
 import { vec } from '../../geometry/primitives';
-import { arc, circle, defineSteps, dimension, fillPath, point, segment } from '../step-builder';
+import { arc, circle, defineSteps, fillPath, point, segment } from '../step-builder';
 import { pakistanConstruction as pc } from './construction';
 
 const corners = {
@@ -26,8 +26,8 @@ export const pakistanSteps = defineSteps(sourceNote, [
 		explanation:
 			'The resolution makes the flag a dark green rectangle in the proportion of length to width 3 : 2. The white vertical bar nearest the mast is one-fourth of the flag, leaving three-fourths green. With height H = 1, the white bar is 3/8 H wide and the green portion is 9/8 H wide.',
 		measures: [
-			{ label: 'Length', value: '3/2 H', targets: ['dim-length'] },
-			{ label: 'White bar', value: '3/8 H', targets: ['dim-white'] },
+			{ label: 'Length', value: '3/2 H' },
+			{ label: 'White bar', value: '3/8 H' },
 			{ label: 'Green width', value: '9/8 H' }
 		],
 		maths: [
@@ -46,12 +46,6 @@ export const pakistanSteps = defineSteps(sourceNote, [
 			segment('white-seam', greenCorners.bottomLeft, greenCorners.topLeft, {
 				timing: { start: 0.55, end: 0.95 }
 			}),
-			dimension('dim-length', corners.A, corners.B, '3/2 H', -0.14, {
-				timing: { start: 0.75, end: 1 }
-			}),
-			dimension('dim-white', corners.A, greenCorners.bottomLeft, '3/8 H', -0.27, {
-				timing: { start: 0.75, end: 1 }
-			})
 		],
 		durationMs: 1700
 	},
@@ -89,7 +83,7 @@ export const pakistanSteps = defineSteps(sourceNote, [
 		explanation:
 			'With centre A and radius 3/10 H draw the outer arc of the crescent. It meets the diagonal again on the top-right side, fixing where the star tip will sit.',
 		measures: [
-			{ label: 'Outer radius', value: '3/10 H', targets: ['dim-outer-radius', 'outer-circle'] },
+			{ label: 'Outer radius', value: '3/10 H', targets: ['outer-circle'] },
 			{ label: 'Centre', value: 'A', targets: ['pt-A-green'] }
 		],
 		maths: [{ label: 'r outer', formula: '3/10 H', value: '0.3 H' }],
@@ -102,14 +96,6 @@ export const pakistanSteps = defineSteps(sourceNote, [
 				role: 'outline',
 				timing: { start: 0.25, end: 0.9 }
 			}),
-			dimension(
-				'dim-outer-radius',
-				pc.outer.c,
-				vec(pc.outer.c.x - pc.outer.r, pc.outer.c.y),
-				'3/10 H',
-				-0.25,
-				{ timing: { start: 0.7, end: 1 } }
-			)
 		],
 		durationMs: 1700
 	},
@@ -151,7 +137,7 @@ export const pakistanSteps = defineSteps(sourceNote, [
 		explanation:
 			'The star circle has radius 1/10 H. One star point lies on the diagonal pointing to the top-right corner, with its tip where the larger crescent arc cuts the diagonal; the star centre is one radius back along the diagonal.',
 		measures: [
-			{ label: 'Star circle radius', value: '1/10 H', targets: ['star-circle', 'dim-star-radius'] },
+			{ label: 'Star circle radius', value: '1/10 H', targets: ['star-circle'] },
 			{ label: 'Tip on diagonal', value: '0.3 H from A', targets: ['pt-star-tip'] }
 		],
 		maths: [
@@ -164,14 +150,6 @@ export const pakistanSteps = defineSteps(sourceNote, [
 				role: 'outline',
 				timing: { start: 0.2, end: 0.8 }
 			}),
-			dimension(
-				'dim-star-radius',
-				pc.starCircle.c,
-				vec(pc.starCircle.c.x + pc.starCircle.r, pc.starCircle.c.y),
-				'1/10 H',
-				0.3,
-				{ timing: { start: 0.75, end: 1 } }
-			)
 		],
 		highlights: ['outer-arc', 'pt-A-green'],
 		durationMs: 1700

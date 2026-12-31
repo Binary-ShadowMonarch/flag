@@ -1,5 +1,5 @@
 import { vec } from '../../geometry/primitives';
-import { defineSteps, dimension, fillPath, point, segment } from '../step-builder';
+import { defineSteps, fillPath, point, segment } from '../step-builder';
 import { usaConstruction as uc } from './construction';
 
 const corners = {
@@ -39,9 +39,6 @@ export const usaSteps = defineSteps('', [
 					timing: { start: 0.42 + i * 0.03, end: 0.5 + (i + 1) * 0.03 }
 				})
 			),
-			dimension('dim-stripe', corners.A, vec(0, uc.stripeHeight), 'H/13', -0.12, {
-				timing: { start: 0.8, end: 1 }
-			})
 		],
 		durationMs: 2000
 	},

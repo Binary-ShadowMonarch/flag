@@ -1,5 +1,5 @@
 import { vec } from '../../geometry/primitives';
-import { circle, defineSteps, dimension, fillPath, point, segment } from '../step-builder';
+import { circle, defineSteps, fillPath, point, segment } from '../step-builder';
 import { japanConstruction as jc } from './construction';
 
 const C = jc.centre;
@@ -27,12 +27,6 @@ export const japanSteps = defineSteps('', [
 			segment('field-top', corners.C, corners.D, { timing: { start: 0.5, end: 0.75 } }),
 			point('pt-D', corners.D, 'D', 'nw', { timing: { start: 0.7, end: 0.85 } }),
 			segment('field-left', corners.D, corners.A, { timing: { start: 0.75, end: 1 } }),
-			dimension('dim-height', corners.A, corners.D, 'H', 0.14, {
-				timing: { start: 0.75, end: 1 }
-			}),
-			dimension('dim-width', corners.A, corners.B, '3/2 H', -0.14, {
-				timing: { start: 0.75, end: 1 }
-			}),
 			fillPath('field', jc.field, 'white', { layer: 1, timing: { start: 0.2, end: 0.6 } })
 		],
 		durationMs: 1700
@@ -65,14 +59,6 @@ export const japanSteps = defineSteps('', [
 				role: 'outline',
 				timing: { start: 0, end: 0.55 }
 			}),
-			dimension(
-				'dim-disc-diameter',
-				vec(C.x - jc.discRadius, C.y),
-				vec(C.x + jc.discRadius, C.y),
-				'3/5 H',
-				0.24,
-				{ timing: { start: 0.5, end: 0.9 } }
-			),
 			fillPath('disc', jc.disc, 'red', { layer: 2, timing: { start: 0.35, end: 1 } })
 		],
 		highlights: ['pt-O'],

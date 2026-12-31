@@ -34,7 +34,7 @@ with `renderFlagSvg` in an export test.
    `starPolygon`, `rectPath`, `circlePath`, `stripes`). Derive numbers from the
    legal ratios where possible.
 4. Write `steps.ts` using `defineSteps` and the primitive builders (`point`,
-   `segment`, `arc`, `circle`, `fillPolygon`, `fillPath`, `dimension`, `tick`).
+   `segment`, `arc`, `circle`, `fillPolygon`, `fillPath`, `fillRing`, `tick`).
    Legal steps use `kind: 'official'` and quote primary text in `officialText`;
    extra colour or context steps use `kind: 'explainer'`. Keep short laws to 3–8
    short steps and give every step a `measures` entry.

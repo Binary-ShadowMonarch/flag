@@ -77,8 +77,7 @@ export type Shape =
 			holes?: PathCommand[][];
 			color: ColorToken;
 			layer?: number;
-	  }
-	| { kind: 'dimension'; a: Vec2; b: Vec2; label: string; offset: number };
+	  };
 
 export type PrimitiveRole = 'guide' | 'outline' | 'final';
 

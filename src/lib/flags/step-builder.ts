@@ -77,20 +77,6 @@ export const circle = (
 	...(options.timing ? { timing: options.timing } : {})
 });
 
-export const dimension = (
-	id: string,
-	a: Vec2,
-	b: Vec2,
-	label: string,
-	offset: number,
-	options: PrimitiveOptions = {}
-): Primitive => ({
-	id,
-	shape: { kind: 'dimension', a, b, label, offset },
-	role: options.role ?? 'guide',
-	...(options.timing ? { timing: options.timing } : {})
-});
-
 export const fillPolygon = (
 	id: string,
 	points: Vec2[],

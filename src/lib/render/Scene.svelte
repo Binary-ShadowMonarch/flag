@@ -72,7 +72,6 @@
 		const list = frame(flag, stepIndex, progress);
 		return list.filter((item) => {
 			if (!showGuides && (item.role === 'guide' || item.role === 'outline')) return false;
-			if (!showGuides && item.shape.kind === 'dimension') return false;
 			return true;
 		});
 	});
@@ -250,14 +249,7 @@
 	{:else if item.shape.kind === 'point'}
 		<PointMarker {item} {colors} {pixelToWorld} showLabel={showLabels} {labelFont} />
 	{:else}
-		<StrokePrimitive
-			casing={hasSolidField}
-			{item}
-			{colors}
-			{pixelToWorld}
-			showLabel={showLabels}
-			{labelFont}
-		/>
+		<StrokePrimitive casing={hasSolidField} {item} {colors} />
 	{/if}
 {/each}
 

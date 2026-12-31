@@ -2,7 +2,6 @@ import { vec } from '../../geometry/primitives';
 import {
 	circle,
 	defineSteps,
-	dimension,
 	fillPath,
 	fillRing,
 	point,
@@ -40,9 +39,6 @@ export const indiaSteps = defineSteps('', [
 			}),
 			segment('band-white', vec(0, 2 * ic.band), vec(ic.length, 2 * ic.band), {
 				timing: { start: 0.45, end: 0.65 }
-			}),
-			dimension('dim-band', corners.A, vec(0, ic.band), 'H/3', -0.12, {
-				timing: { start: 0.7, end: 1 }
 			}),
 			fillPath('fill-green', ic.green, 'green', { layer: 1, timing: { start: 0.2, end: 0.6 } }),
 			fillPath('fill-white', ic.white, 'white', { layer: 2, timing: { start: 0.3, end: 0.7 } }),
