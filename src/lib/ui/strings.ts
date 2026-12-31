@@ -12,7 +12,9 @@ export const strings = {
 		openSteps: 'Open step list',
 		gallery: 'All flags',
 		share: 'Copy link to this step',
-		shareCopied: 'Link copied'
+		shareCopied: 'Link copied',
+		more: 'More options',
+		menu: 'Header options'
 	},
 	identity: {
 		adopted: (year: string) => `Adopted ${year}`,

@@ -3,6 +3,7 @@ import { boundsOfPoints, samplePath, type Vec2 } from '../../geometry/primitives
 import { frame } from '../../player/frame';
 import { compareFlagToReference } from '../../export/reference-compare';
 import { indiaConstruction, indiaFlag, INDIA_PALETTE } from './index';
+import { indiaGalleryPreview, indiaPreview } from './preview';
 
 const close = (actual: number, expected: number) => {
 	expect(Math.abs(actual - expected)).toBeLessThanOrEqual(1e-6);
@@ -34,6 +35,18 @@ describe('India construction golden values', () => {
 		close(indiaConstruction.rimInner, 0.135667);
 		close(indiaConstruction.hubRadius, 0.026208);
 		close(indiaConstruction.spokeCount, 24);
+	});
+
+	it('simplifies the wheel for the gallery card while keeping the ring and spokes', () => {
+		expect(indiaPreview.fills).toHaveLength(29);
+		expect(indiaGalleryPreview.fills).toHaveLength(17);
+		const ring = indiaGalleryPreview.fills.find((fill) => fill.holes?.length);
+		expect(ring).toBeDefined();
+		expect(ring!.color).toBe('navy');
+		const spokes = indiaGalleryPreview.fills.filter(
+			(fill) => fill.color === 'navy' && !fill.holes && fill.path.length === 5
+		);
+		expect(spokes).toHaveLength(12);
 	});
 
 	it('keeps the final shapes inside the bounds and finite', () => {

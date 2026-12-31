@@ -59,6 +59,8 @@
 	let settingsOpen = $state(false);
 	let aboutOpen = $state(false);
 	let stepSheetOpen = $state(false);
+	let overflowOpen = $state(false);
+	let overflowEl = $state<HTMLDivElement | null>(null);
 	let mounted = $state(false);
 	let canvasEl = $state<HTMLCanvasElement | null>(null);
 	let highlightId = $state<string | null>(null);
@@ -166,6 +168,14 @@
 	const onKeydown = (event: KeyboardEvent) => {
 		if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
 		if (settingsOpen || aboutOpen || stepSheetOpen) return;
+		if (overflowOpen) {
+			if (event.key === 'Escape') {
+				event.preventDefault();
+				overflowOpen = false;
+				overflowEl?.querySelector<HTMLButtonElement>('.overflow-trigger')?.focus();
+			}
+			return;
+		}
 
 		const target = event.target;
 		if (
@@ -233,10 +243,19 @@
 			player.seek(flag.steps.length - 1, 1);
 		}
 
+		const onPointerDown = (event: PointerEvent) => {
+			if (!overflowOpen) return;
+			const target = event.target;
+			if (overflowEl && target instanceof Node && overflowEl.contains(target)) return;
+			overflowOpen = false;
+		};
+
 		window.addEventListener('keydown', onKeydown);
+		window.addEventListener('pointerdown', onPointerDown);
 		return () => {
 			motionQuery.removeEventListener('change', applyMotion);
 			window.removeEventListener('keydown', onKeydown);
+			window.removeEventListener('pointerdown', onPointerDown);
 			if (shareTimer) clearTimeout(shareTimer);
 		};
 	});
@@ -285,7 +304,12 @@
 	<link rel="icon" type="image/svg+xml" href={faviconHref} />
 </svelte:head>
 
-<main id="main-content" class="app" style={themeStyle(themeName, flag, tintFactor)}>
+<main
+	id="main-content"
+	class="app"
+	data-testid="visualizer-app"
+	style={themeStyle(themeName, flag, tintFactor)}
+>
 	<header class="topbar">
 		<div class="brand">
 			<div class="brand-title-row">
@@ -323,7 +347,7 @@
 			</a>
 			<button
 				type="button"
-				class={{ 'header-button': true, copied: shareCopied }}
+				class={{ 'header-button collapsible': true, copied: shareCopied }}
 				aria-label={shareCopied ? strings.header.shareCopied : strings.header.share}
 				title={shareCopied ? strings.header.shareCopied : strings.header.share}
 				onclick={shareStep}
@@ -342,7 +366,7 @@
 			</button>
 			<button
 				type="button"
-				class="header-button"
+				class="header-button collapsible"
 				aria-label={themeName === 'dark' ? strings.header.toLight : strings.header.toDark}
 				title={themeName === 'dark' ? strings.header.toLight : strings.header.toDark}
 				onclick={() => (themeName = themeName === 'dark' ? 'light' : 'dark')}
@@ -351,7 +375,7 @@
 			</button>
 			<button
 				type="button"
-				class="header-button"
+				class="header-button collapsible"
 				aria-label={strings.header.about}
 				title={strings.header.about}
 				onclick={() => (aboutOpen = true)}
@@ -367,6 +391,78 @@
 			>
 				<Icon name="settings" />
 			</button>
+			<div class="overflow-menu" bind:this={overflowEl}>
+				<button
+					type="button"
+					class="header-button overflow-trigger"
+					aria-haspopup="menu"
+					aria-expanded={overflowOpen}
+					aria-controls="header-overflow-menu"
+					aria-label={strings.header.more}
+					title={strings.header.more}
+					onclick={() => (overflowOpen = !overflowOpen)}
+				>
+					<Icon name="more" />
+				</button>
+				{#if overflowOpen}
+					<div
+						id="header-overflow-menu"
+						class="overflow-panel"
+						role="menu"
+						aria-label={strings.header.menu}
+					>
+						<button
+							type="button"
+							class="overflow-item"
+							role="menuitem"
+							onclick={() => {
+								themeName = themeName === 'dark' ? 'light' : 'dark';
+								overflowOpen = false;
+							}}
+						>
+							<Icon name={themeName === 'dark' ? 'light' : 'dark'} size={18} />
+							<span>{themeName === 'dark' ? strings.header.toLight : strings.header.toDark}</span>
+						</button>
+						<button
+							type="button"
+							class="overflow-item"
+							role="menuitem"
+							onclick={() => {
+								overflowOpen = false;
+								aboutOpen = true;
+							}}
+						>
+							<Icon name="info" size={18} />
+							<span>{strings.header.about}</span>
+						</button>
+						<button
+							type="button"
+							class="overflow-item"
+							role="menuitem"
+							onclick={() => {
+								overflowOpen = false;
+								void shareStep();
+							}}
+						>
+							<Icon name={shareCopied ? 'check' : 'share'} size={18} />
+							<span>{shareCopied ? strings.header.shareCopied : strings.header.share}</span>
+						</button>
+						{#if main}
+							<a
+								class="overflow-item"
+								role="menuitem"
+								href={main.url}
+								target="_blank"
+								rel="noreferrer"
+								onclick={() => (overflowOpen = false)}
+							>
+								<Icon name="link" size={18} />
+								<span>{strings.identity.source}</span>
+							</a>
+						{/if}
+					</div>
+				{/if}
+			</div>
 		</div>
 	</header>
 
@@ -376,38 +472,6 @@
 		</aside>
 
 		<section class="stage-panel" aria-label={strings.canvas.livePrefix}>
-			<div class="stage-frame" style={`view-transition-name: flag-preview-${flag.id}`}>
-				<FlagCanvas
-					{flag}
-					{player}
-					{showLabels}
-					{showGuides}
-					{autoZoom}
-					theme={canvasTheme}
-					label={canvasLabel}
-					{highlightId}
-					{highlightLabel}
-					onPointHover={(info: CanvasPointInfo | null) => {
-						canvasPoint = info;
-					}}
-					onPointSelect={(stepIndex: number) => {
-						goToStep(stepIndex);
-						canvasPoint = null;
-					}}
-					onSwipe={(direction: 1 | -1) => {
-						goToStep(player.stepIndex + direction);
-					}}
-					bind:zoom
-					bind:pan
-					bind:canvas={canvasEl}
-				/>
-				{#if sweepKey > 0 && !player.reducedMotion}
-					{#key sweepKey}
-						<div class="finish-sweep" aria-hidden="true"></div>
-					{/key}
-				{/if}
-			</div>
-
 			<div class="stage-toolbar" role="toolbar" aria-label={strings.stage.toolbar}>
 				<button
 					type="button"
@@ -467,6 +531,38 @@
 				>
 					<Icon name="guides" size={18} />
 				</button>
+			</div>
+
+			<div class="stage-frame" style={`view-transition-name: flag-preview-${flag.id}`}>
+				<FlagCanvas
+					{flag}
+					{player}
+					{showLabels}
+					{showGuides}
+					{autoZoom}
+					theme={canvasTheme}
+					label={canvasLabel}
+					{highlightId}
+					{highlightLabel}
+					onPointHover={(info: CanvasPointInfo | null) => {
+						canvasPoint = info;
+					}}
+					onPointSelect={(stepIndex: number) => {
+						goToStep(stepIndex);
+						canvasPoint = null;
+					}}
+					onSwipe={(direction: 1 | -1) => {
+						goToStep(player.stepIndex + direction);
+					}}
+					bind:zoom
+					bind:pan
+					bind:canvas={canvasEl}
+				/>
+				{#if sweepKey > 0 && !player.reducedMotion}
+					{#key sweepKey}
+						<div class="finish-sweep" aria-hidden="true"></div>
+					{/key}
+				{/if}
 			</div>
 
 			{#if canvasPoint}
@@ -580,6 +676,7 @@
 
 	.topbar {
 		position: relative;
+		z-index: 20;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -597,6 +694,7 @@
 		align-items: flex-start;
 		gap: 2px;
 		min-width: 0;
+		overflow: hidden;
 	}
 
 	.brand-title-row {
@@ -604,13 +702,17 @@
 		align-items: center;
 		gap: 8px;
 		min-width: 0;
+		max-width: 100%;
 	}
 
 	h1 {
+		min-width: 0;
 		margin: 0;
+		overflow: hidden;
 		font-size: 1.0625rem;
 		font-weight: 600;
 		letter-spacing: -0.01em;
+		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 
@@ -684,6 +786,49 @@
 		flex: none;
 	}
 
+	.overflow-menu {
+		position: relative;
+		display: none;
+	}
+
+	.overflow-panel {
+		position: absolute;
+		top: calc(100% + 6px);
+		right: 0;
+		z-index: 30;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 236px;
+		padding: 6px;
+		border: 1px solid var(--line-strong);
+		border-radius: 12px;
+		background: var(--surface);
+		box-shadow: var(--shadow);
+	}
+
+	.overflow-item {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		min-height: 44px;
+		padding: 0 10px;
+		border: 0;
+		border-radius: 8px;
+		background: transparent;
+		color: var(--ink);
+		font-size: 13px;
+		font-weight: 500;
+		text-align: left;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.overflow-item:hover,
+	.overflow-item:focus-visible {
+		background: var(--accent-soft);
+	}
+
 	.header-button,
 	.steps-trigger,
 	.sheet-close {
@@ -745,6 +890,9 @@
 
 	.stage-panel {
 		position: relative;
+		display: grid;
+		grid-template-rows: auto minmax(0, 1fr);
+		gap: 10px;
 		min-width: 0;
 		min-height: 0;
 		padding: 18px;
@@ -785,13 +933,12 @@
 	}
 
 	.stage-toolbar {
-		position: absolute;
-		top: 26px;
-		right: 26px;
 		z-index: 3;
 		display: flex;
 		align-items: center;
+		justify-self: end;
 		gap: 2px;
+		max-width: 100%;
 		padding: 3px;
 		border: 1px solid var(--line-strong);
 		border-radius: 11px;
@@ -996,14 +1143,14 @@
 		}
 
 		.stage-panel {
+			gap: 6px;
 			padding: 8px 10px 18px;
 			border-bottom: 1px solid var(--line);
 		}
 
 		.stage-toolbar {
-			top: 14px;
-			right: 16px;
-			max-width: calc(100% - 32px);
+			justify-self: end;
+			max-width: 100%;
 		}
 
 		.tool {
@@ -1050,15 +1197,26 @@
 			gap: 0;
 		}
 
-		.header-button,
-		.steps-trigger {
+		.header-button {
 			width: 40px;
 			height: 40px;
 		}
 
 		.steps-trigger {
-			padding: 0 6px;
+			width: auto;
+			min-width: 40px;
+			height: 40px;
+			padding: 0 8px;
 			gap: 4px;
+		}
+
+		.header-button.collapsible,
+		.brand-meta .source-link {
+			display: none;
+		}
+
+		.overflow-menu {
+			display: block;
 		}
 	}
 
@@ -1070,8 +1228,8 @@
 
 	@media (max-width: 390px) {
 		.steps-trigger {
-			padding: 0 8px;
-			gap: 5px;
+			padding: 0 7px;
+			gap: 4px;
 			font-size: 12px;
 		}
 

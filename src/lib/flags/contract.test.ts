@@ -155,6 +155,13 @@ describe('flag registry contract', () => {
 					layer: fill.layer ?? 20
 				}))
 			).toEqual(finalFills);
+
+			if (entry.galleryPreview) {
+				expect(entry.galleryPreview.bounds).toEqual(flag!.bounds);
+				for (const fill of entry.galleryPreview.fills) {
+					expect(Object.hasOwn(flag!.palette, fill.color)).toBe(true);
+				}
+			}
 		}
 		expect(await load('does-not-exist')).toBeUndefined();
 	});

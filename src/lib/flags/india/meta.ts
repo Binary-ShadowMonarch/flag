@@ -1,7 +1,7 @@
 import type { FlagBrand, FlagIndexEntry, FlagMeta } from '../types';
 import { indiaCopy } from './copy';
 import { INDIA_PALETTE } from './palette';
-import { indiaPreview } from './preview';
+import { indiaGalleryPreview, indiaPreview } from './preview';
 
 export const indiaMeta: FlagMeta = {
 	country: 'India',
@@ -46,7 +46,8 @@ export const indiaIndex: FlagIndexEntry = {
 	title: indiaCopy.title,
 	subtitle: indiaCopy.subtitle,
 	stepCount: 6,
-	preview: indiaPreview
+	preview: indiaPreview,
+	galleryPreview: indiaGalleryPreview
 };
 
 export const flagIndex = indiaIndex;

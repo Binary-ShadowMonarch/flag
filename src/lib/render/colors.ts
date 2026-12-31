@@ -73,6 +73,16 @@ export const strokeWidth = (item: DisplayItem): number => {
 	return 2;
 };
 
+/** True once an opaque flag fill is visible behind the construction lines. */
+export const hasSolidField = (items: readonly DisplayItem[]): boolean =>
+	items.some((item) => item.shape.kind === 'fill' && !item.tinted && item.opacity > 0.5);
+
+/** A paper-coloured casing keeps construction lines readable on a solid field. */
+export const showsCasing = (item: DisplayItem, solidField: boolean): boolean =>
+	solidField && item.shape.kind !== 'edge';
+
+export const strokeCasingWidth = (item: DisplayItem): number => strokeWidth(item) + 3;
+
 export const pointColor = (item: DisplayItem, colors: RenderColors): string => {
 	if (item.emphasis === 'current' || item.emphasis === 'highlight') return colors.accent;
 	if (item.emphasis === 'dim') return colors.dim;

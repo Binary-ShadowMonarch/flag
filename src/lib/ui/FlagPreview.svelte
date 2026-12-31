@@ -22,6 +22,6 @@
 	focusable="false"
 >
 	{#each paths as path, index (index)}
-		<path d={path.d} fill={path.fill} />
+		<path d={path.d} fill={path.fill} fill-rule={path.fillRule} />
 	{/each}
 </svg>

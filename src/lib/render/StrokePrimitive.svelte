@@ -7,7 +7,7 @@
 	import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 	import type { DisplayItem } from '../player/types-public';
 	import type { RenderColors } from './colors';
-	import { mixHex, strokeColor, strokeWidth } from './colors';
+	import { mixHex, strokeCasingWidth, strokeColor, strokeWidth } from './colors';
 	import {
 		STROKE_ORDER,
 		STROKE_Z,
@@ -106,7 +106,7 @@
 		if (!casing || !main) return;
 		const casingMaterial = new LineMaterial({
 			color: colors.paper,
-			linewidth: strokeWidth(item) + 3,
+			linewidth: strokeCasingWidth(item),
 			worldUnits: false,
 			transparent: true,
 			depthTest: false,

@@ -17,13 +17,21 @@
 		theme?: ThemeOverrides;
 	} = $props();
 
+	// The SVG is drawn at 300 units wide but shown in a 46×34 px box (40×28 px
+	// content). 17 output units therefore stays at or above 1.5 CSS px even for
+	// the narrowest square thumbnail.
+	const RAIL_RENDER_WIDTH = 300;
+	const RAIL_MIN_STROKE_WIDTH = 17;
+
 	const thumbnails = $derived(
 		flag.steps.map((_, index) => {
 			const svg = renderFlagSvg(flag, index, 1, {
-				width: 300,
+				width: RAIL_RENDER_WIDTH,
 				showLabels: false,
 				showGuides: true,
-				theme
+				theme,
+				minStrokeWidth: RAIL_MIN_STROKE_WIDTH,
+				noDimming: true
 			});
 			return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 		})

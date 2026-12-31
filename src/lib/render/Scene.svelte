@@ -17,8 +17,10 @@
 	import { easeInOutCubic } from './camera';
 	import {
 		colorsEqual,
+		hasSolidField,
 		lerpRenderColors,
 		resolveColors,
+		showsCasing,
 		type RenderColors,
 		type ThemeOverrides
 	} from './colors';
@@ -99,9 +101,7 @@
 		});
 	});
 
-	const hasSolidField = $derived(
-		display.some((item) => item.shape.kind === 'fill' && !item.tinted && item.opacity > 0.5)
-	);
+	const solidField = $derived(hasSolidField(display));
 
 	const activeItem = $derived.by(() => {
 		if (player.reducedMotion) return undefined;
@@ -249,7 +249,7 @@
 	{:else if item.shape.kind === 'point'}
 		<PointMarker {item} {colors} {pixelToWorld} showLabel={showLabels} {labelFont} />
 	{:else}
-		<StrokePrimitive casing={hasSolidField && item.shape.kind !== 'edge'} {item} {colors} />
+		<StrokePrimitive casing={showsCasing(item, solidField)} {item} {colors} />
 	{/if}
 {/each}
 

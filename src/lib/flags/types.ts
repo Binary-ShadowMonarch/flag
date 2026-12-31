@@ -159,6 +159,8 @@ export type FlagIndexEntry = {
 	stepCount: number;
 	/** Small final-state drawing so the gallery can preview without loading the flag. */
 	preview: FlagPreview;
+	/** Optional card-scale simplification of the final drawing; `preview` stays exact. */
+	galleryPreview?: FlagPreview;
 };
 
 export interface FlagRepository {

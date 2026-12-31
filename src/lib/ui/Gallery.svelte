@@ -167,7 +167,12 @@
 	{/if}
 </svelte:head>
 
-<main id="main-content" class="gallery-page" style={themeStyle(themeName, undefined, tintFactor)}>
+<main
+	id="main-content"
+	class="gallery-page"
+	data-testid="gallery-page"
+	style={themeStyle(themeName, undefined, tintFactor)}
+>
 	<header class="gallery-head">
 		<div class="titles">
 			<h1>{strings.gallery.title}</h1>
@@ -257,7 +262,7 @@
 					{#if hoveredId === entry.id && hoverSvg}
 						<img class="flag-preview hover-preview" src={hoverSvg} alt="" draggable="false" />
 					{:else}
-						<FlagPreview preview={entry.preview} palette={entry.palette} />
+						<FlagPreview preview={entry.galleryPreview ?? entry.preview} palette={entry.palette} />
 					{/if}
 					{#if mounted && completed.includes(entry.id)}
 						<span

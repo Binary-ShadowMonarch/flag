@@ -397,12 +397,6 @@
 		color: var(--ink-soft);
 	}
 
-	.source-link {
-		margin: 12px 0 0;
-		font-size: 12px;
-		line-height: 1.45;
-	}
-
 	.source-list {
 		list-style: none;
 		margin: 12px 0 0;
