@@ -249,7 +249,7 @@
 	{:else if item.shape.kind === 'point'}
 		<PointMarker {item} {colors} {pixelToWorld} showLabel={showLabels} {labelFont} />
 	{:else}
-		<StrokePrimitive casing={hasSolidField} {item} {colors} />
+		<StrokePrimitive casing={hasSolidField && item.shape.kind !== 'edge'} {item} {colors} />
 	{/if}
 {/each}
 

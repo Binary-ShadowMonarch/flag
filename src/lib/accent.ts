@@ -177,7 +177,7 @@ export const deriveAccent = (hex: string, theme: ThemeName, tint = 1): AccentTok
 
 	const accent = adjustLightness(source, [base.paper], 3);
 	const alpha = Number(((theme === 'dark' ? 0.14 : 0.12) * strength).toFixed(4));
-	const wash = 0.05 * strength;
+	const wash = Math.min(0.03, 0.02 * strength);
 	const panelWash = mixHex(source, base.panel, wash);
 	const paperWash = mixHex(source, base.paper, wash);
 

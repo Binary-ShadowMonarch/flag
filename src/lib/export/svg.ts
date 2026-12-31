@@ -11,7 +11,7 @@ import {
 	strokeWidth,
 	type ThemeOverrides
 } from '../render/colors';
-import { strokePolyline, type StrokeShape } from '../render/geometry';
+import { strokePolyline } from '../render/geometry';
 
 export type SvgOptions = {
 	/** Output width in CSS pixels. Height follows the view box aspect unless set. */
@@ -109,6 +109,9 @@ export const renderFlagSvg = (
 	if (options.showGuides === false) {
 		list = list.filter((item) => item.role !== 'guide' && item.role !== 'outline');
 	}
+	const hasSolidField = list.some(
+		(item) => item.shape.kind === 'fill' && !item.tinted && item.opacity > 0.5
+	);
 	const ordered = list
 		.map((item, index) => ({ item, index, order: itemOrder(item) }))
 		.sort((a, b) => a.order - b.order || a.index - b.index)
@@ -124,52 +127,77 @@ export const renderFlagSvg = (
 		);
 	}
 
-	for (const item of ordered) {
-		const shape = item.shape;
+	const fills = ordered.filter((item) => item.shape.kind === 'fill');
+	const strokes = ordered.filter(
+		(item) =>
+			item.shape.kind === 'segment' ||
+			item.shape.kind === 'arc' ||
+			item.shape.kind === 'circle' ||
+			item.shape.kind === 'edge'
+	);
+	const points = ordered.filter((item) => item.shape.kind === 'point');
 
-		if (shape.kind === 'fill') {
-			const d = pathData(shape.path, shape.holes, coord);
-			if (!d) continue;
-			const alpha =
-				item.progress < 1 ? ` fill-opacity="${(item.opacity * item.progress).toFixed(3)}"` : '';
-			const rule = shape.holes?.length ? ' fill-rule="evenodd"' : '';
-			parts.push(
-				`<path d="${d}" fill="${fillColor(shape.color, colors, item.tinted)}"${alpha}${rule}/>`
-			);
+	for (const item of fills) {
+		const shape = item.shape;
+		if (shape.kind !== 'fill') continue;
+		const d = pathData(shape.path, shape.holes, coord);
+		if (!d) continue;
+		const alpha =
+			item.progress < 1 ? ` fill-opacity="${(item.opacity * item.progress).toFixed(3)}"` : '';
+		const rule = shape.holes?.length ? ' fill-rule="evenodd"' : '';
+		parts.push(
+			`<path d="${d}" fill="${fillColor(shape.color, colors, item.tinted)}"${alpha}${rule}/>`
+		);
+	}
+
+	for (const item of strokes) {
+		const shape = item.shape;
+		if (
+			shape.kind !== 'segment' &&
+			shape.kind !== 'arc' &&
+			shape.kind !== 'circle' &&
+			shape.kind !== 'edge'
+		) {
 			continue;
 		}
+		const pointsOnPath = strokePolyline(shape, item.progress).map(coord);
+		if (pointsOnPath.length < 2) continue;
+		const d = `M ${pointsOnPath[0]}${pointsOnPath
+			.slice(1)
+			.map((p) => ` L ${p}`)
+			.join('')}`;
+		const isEdge = shape.kind === 'edge';
+		const edgeAttr = isEdge ? ' data-edge="true"' : '';
+		if (hasSolidField && !isEdge) {
+			parts.push(
+				`<path d="${d}" fill="none" data-casing="true" stroke="${colors.paper}" stroke-width="${((strokeWidth(item) + 3) * ui).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round" opacity="${item.opacity.toFixed(3)}"${edgeAttr}/>`
+			);
+		}
+		parts.push(
+			`<path d="${d}" fill="none" stroke="${strokeColor(item, colors)}" stroke-width="${(strokeWidth(item) * ui).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round" opacity="${item.opacity.toFixed(3)}"${edgeAttr}/>`
+		);
+	}
 
-		if (shape.kind === 'point') {
-			const center = project(shape.at);
-			const radius = 4.6 * ui * item.progress;
-			if (radius <= 0.01) continue;
+	for (const item of points) {
+		const shape = item.shape;
+		if (shape.kind !== 'point') continue;
+		const center = project(shape.at);
+		const radius = 4.6 * ui * item.progress;
+		if (radius > 0.01) {
 			parts.push(
 				`<circle cx="${center.x.toFixed(2)}" cy="${center.y.toFixed(2)}" r="${radius.toFixed(2)}" fill="${pointColor(item, colors)}" opacity="${item.opacity.toFixed(3)}"/>`
 			);
-			if (options.showLabels !== false && item.labelOpacity > 0.01) {
-				const dir = labelOffset(shape.labelDir);
-				const lx = center.x + dir.x * 14 * ui;
-				const ly = center.y - dir.y * 14 * ui;
-				const anchor = dir.x > 0.2 ? 'start' : dir.x < -0.2 ? 'end' : 'middle';
-				const baseline = dir.y > 0.2 ? 'auto' : dir.y < -0.2 ? 'hanging' : 'central';
-				parts.push(
-					`<text x="${lx.toFixed(2)}" y="${ly.toFixed(2)}" font-family="Noto Sans, sans-serif" font-size="${(13 * ui).toFixed(2)}" font-weight="500" fill="${labelColor(item, colors)}" fill-opacity="${(item.labelOpacity * item.opacity).toFixed(3)}" stroke="${colors.paper}" stroke-width="${(3 * ui).toFixed(2)}" stroke-opacity="${(item.labelOpacity * item.opacity).toFixed(3)}" paint-order="stroke" text-anchor="${anchor}" dominant-baseline="${baseline}">${escapeXml(shape.label)}</text>`
-				);
-			}
-			continue;
 		}
-
-		const strokeShape: StrokeShape = shape;
-		const points = strokePolyline(strokeShape, item.progress).map(coord);
-		if (points.length < 2) continue;
-		parts.push(
-			`<path d="M ${points[0]}${points
-				.slice(1)
-				.map((p) => ` L ${p}`)
-				.join(
-					''
-				)}" fill="none" stroke="${strokeColor(item, colors)}" stroke-width="${(strokeWidth(item) * ui).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round" opacity="${item.opacity.toFixed(3)}"/>`
-		);
+		if (options.showLabels !== false && item.labelOpacity > 0.01) {
+			const dir = labelOffset(shape.labelDir);
+			const lx = center.x + dir.x * 14 * ui;
+			const ly = center.y - dir.y * 14 * ui;
+			const anchor = dir.x > 0.2 ? 'start' : dir.x < -0.2 ? 'end' : 'middle';
+			const baseline = dir.y > 0.2 ? 'auto' : dir.y < -0.2 ? 'hanging' : 'central';
+			parts.push(
+				`<text x="${lx.toFixed(2)}" y="${ly.toFixed(2)}" font-family="Noto Sans, sans-serif" font-size="${(13 * ui).toFixed(2)}" font-weight="500" fill="${labelColor(item, colors)}" fill-opacity="${(item.labelOpacity * item.opacity).toFixed(3)}" stroke="${colors.paper}" stroke-width="${(3 * ui).toFixed(2)}" stroke-opacity="${(item.labelOpacity * item.opacity).toFixed(3)}" paint-order="stroke" text-anchor="${anchor}" dominant-baseline="${baseline}">${escapeXml(shape.label)}</text>`
+			);
+		}
 	}
 
 	parts.push('</svg>');

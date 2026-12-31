@@ -9,7 +9,7 @@ import {
 	type Box,
 	type Vec2
 } from '../../geometry/primitives';
-import { circlePath } from '../../geometry/shapes';
+import { circlePath, polygonPath } from '../../geometry/shapes';
 import type { LabelDir, PathCommand, Primitive, PrimitiveRole, Step } from '../types';
 import {
 	arc,
@@ -19,6 +19,7 @@ import {
 	fillPolygon,
 	point,
 	segment,
+	outlineEdge,
 	tick,
 	type Timing
 } from '../step-builder';
@@ -635,7 +636,8 @@ export const nepalSteps: Step[] = defineSteps(sourceNote, [
 			tick('mark-TN-T', P.T, 'horizontal', 0.02),
 			tick('mark-TN-N', P.N, 'horizontal', 0.02),
 			fillPoly('fill-body', nc.body, 'crimson', { start: 0, end: 0.4 }, 20),
-			fillPoly('fill-border', nc.border, 'blue', { start: 0.35, end: 1 }, 10)
+			fillPoly('fill-border', nc.border, 'blue', { start: 0.35, end: 1 }, 10),
+			outlineEdge('outline-edge', polygonPath(nc.border), { timing: { start: 1, end: 1 } })
 		],
 		durationMs: 3000
 	},

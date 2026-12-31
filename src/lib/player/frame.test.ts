@@ -27,7 +27,7 @@ describe('frame', () => {
 		expect(border.every((item) => !item.tinted)).toBe(true);
 	});
 
-	it('uses accent emphasis for the current step and keeps earlier moon arcs dim', () => {
+	it('marks the current step and keeps earlier moon arcs dim', () => {
 		const display = frame(nepalFlag, stepIndex(18), 1);
 		const byId = new Map(display.map((item) => [item.id, item]));
 		expect(byId.get('fill-moon-tri-0')?.emphasis).toBe('current');
@@ -55,8 +55,8 @@ describe('frame', () => {
 		expect(finals.every((item) => item.opacity === 1)).toBe(true);
 
 		const done = frame(nepalFlag, stepIndex(24), 1);
-		expect(done.length).toBe(25);
-		expect(done.every((item) => item.shape.kind === 'fill')).toBe(true);
+		expect(done.filter((item) => item.shape.kind === 'fill')).toHaveLength(25);
+		expect(done.filter((item) => item.shape.kind === 'edge')).toHaveLength(1);
 		expect(done.every((item) => !item.tinted)).toBe(true);
 	});
 

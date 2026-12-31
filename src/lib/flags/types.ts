@@ -70,6 +70,7 @@ export type Shape =
 	| { kind: 'arc'; c: Vec2; r: number; from: number; to: number }
 	| { kind: 'circle'; c: Vec2; r: number }
 	| { kind: 'point'; at: Vec2; label: string; labelDir: LabelDir }
+	| { kind: 'edge'; path: PathCommand[] }
 	| {
 			kind: 'fill';
 			path: PathCommand[];
@@ -128,6 +129,8 @@ export type Flag = {
 	phases: FlagPhase[];
 	copy: FlagCopy;
 	finalizeStepId: string;
+	/** Tint light fills before the finalize step; only for white areas on bare paper. */
+	tintWhiteOnPaper?: boolean;
 	bounds: Box;
 	steps: Step[];
 };

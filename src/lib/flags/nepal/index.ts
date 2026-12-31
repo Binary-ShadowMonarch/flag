@@ -13,6 +13,7 @@ export const nepalFlag: Flag = {
 	phases: nepalCopy.phases,
 	copy: nepalCopy,
 	finalizeStepId: 'step-23',
+	tintWhiteOnPaper: true,
 	bounds: nepalConstruction.bounds,
 	steps: nepalSteps
 };

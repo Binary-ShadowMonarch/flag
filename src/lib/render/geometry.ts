@@ -1,7 +1,13 @@
-import { partialPolyline, sampleArc, sampleCircle, type Vec2 } from '../geometry/primitives';
+import {
+	partialPolyline,
+	sampleArc,
+	sampleCircle,
+	samplePath,
+	type Vec2
+} from '../geometry/primitives';
 import type { Shape } from '../flags/types';
 
-export type StrokeShape = Extract<Shape, { kind: 'segment' | 'arc' | 'circle' }>;
+export type StrokeShape = Extract<Shape, { kind: 'segment' | 'arc' | 'circle' | 'edge' }>;
 
 export const STROKE_Z = 0.04;
 export const POINT_Z = 0.05;
@@ -17,8 +23,15 @@ export const strokePolyline = (shape: StrokeShape, progress: number): Vec2[] => 
 		points = [shape.a, shape.b];
 	} else if (shape.kind === 'arc') {
 		points = sampleArc(shape.c, shape.r, shape.from, shape.to);
-	} else {
+	} else if (shape.kind === 'circle') {
 		points = sampleCircle(shape.c, shape.r);
+	} else {
+		points = samplePath(shape.path);
+		if (points.length > 1) {
+			const first = points[0];
+			const last = points[points.length - 1];
+			if (Math.hypot(first.x - last.x, first.y - last.y) > 1e-7) points.push({ ...first });
+		}
 	}
 	if (progress >= 1) return points;
 	return partialPolyline(points, progress);

@@ -113,6 +113,18 @@ export const fillPath = (
 	...(options.timing ? { timing: options.timing } : {})
 });
 
+/** Hairline edge of the finished flag outline, built once the outline exists. */
+export const outlineEdge = (
+	id: string,
+	path: PathCommand[],
+	options: { timing?: Timing } = {}
+): Primitive => ({
+	id,
+	shape: { kind: 'edge', path },
+	role: 'final',
+	...(options.timing ? { timing: options.timing } : {})
+});
+
 /** Annular fill: an outer circle with a circular hole (even-odd fill). */
 export const fillRing = (
 	id: string,

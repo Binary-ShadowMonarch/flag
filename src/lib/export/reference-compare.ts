@@ -130,7 +130,12 @@ const compare = (flag: Flag, id: string): ReferenceComparison => {
 		height
 	});
 
-	if (/<text\b/.test(ourSvg) || /\bstroke="/.test(ourSvg) || /fill="none"/.test(ourSvg)) {
+	const withoutEdge = ourSvg.replace(/<path\b[^>]*data-edge="true"[^>]*\/>/g, '');
+	if (
+		/<text\b/.test(withoutEdge) ||
+		/\bstroke="/.test(withoutEdge) ||
+		/fill="none"/.test(withoutEdge)
+	) {
 		throw new Error(`${id}: final SVG still contains guides, labels or strokes`);
 	}
 

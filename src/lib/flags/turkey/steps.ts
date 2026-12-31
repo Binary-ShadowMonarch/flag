@@ -1,5 +1,5 @@
 import { vec } from '../../geometry/primitives';
-import { circle, defineSteps, fillPath, point, segment } from '../step-builder';
+import { circle, defineSteps, fillPath, point, segment, outlineEdge } from '../step-builder';
 import { turkeyConstruction as tc } from './construction';
 
 const corners = {
@@ -36,6 +36,7 @@ export const turkeySteps = defineSteps(sourceNote, [
 			segment('edge-top', corners.C, corners.D, { timing: { start: 0.5, end: 0.75 } }),
 			point('pt-D', corners.D, 'D', 'nw', { timing: { start: 0.7, end: 0.85 } }),
 			segment('edge-left', corners.D, corners.A, { timing: { start: 0.75, end: 1 } }),
+			outlineEdge('outline-edge', tc.field, { timing: { start: 1, end: 1 } })
 		],
 		durationMs: 1500
 	},
@@ -52,7 +53,7 @@ export const turkeySteps = defineSteps(sourceNote, [
 			segment('hem-seam', vec(tc.hem, 0), vec(tc.hem, tc.height), {
 				timing: { start: 0, end: 0.7 }
 			}),
-			fillPath('fill-hem', tc.hemPath, 'white', { layer: 20 }),
+			fillPath('fill-hem', tc.hemPath, 'white', { layer: 20 })
 		],
 		durationMs: 1300
 	},
@@ -79,7 +80,7 @@ export const turkeySteps = defineSteps(sourceNote, [
 			}),
 			segment('outer-radius', outer.c, vec(outer.c.x + outer.r, outer.c.y), {
 				timing: { start: 0.65, end: 1 }
-			}),
+			})
 		],
 		durationMs: 1800
 	},
@@ -113,7 +114,7 @@ export const turkeySteps = defineSteps(sourceNote, [
 			}),
 			segment('horn-line', vec(tc.hornLineX, 0.2), vec(tc.hornLineX, 0.8), {
 				timing: { start: 0.7, end: 1 }
-			}),
+			})
 		],
 		highlights: ['outer-circle', 'pt-outer'],
 		durationMs: 1900
@@ -140,7 +141,7 @@ export const turkeySteps = defineSteps(sourceNote, [
 			circle('star-circle', star.c, star.r, {
 				role: 'outline',
 				timing: { start: 0.2, end: 0.8 }
-			}),
+			})
 		],
 		highlights: ['horn-line', 'inner-circle'],
 		durationMs: 1700

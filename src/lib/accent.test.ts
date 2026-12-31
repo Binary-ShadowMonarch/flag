@@ -66,8 +66,8 @@ describe('accent tokens for every flag', () => {
 			const alpha = alphaOf(tokens.accentSoft);
 			expect(alpha).toBeGreaterThanOrEqual(0.11);
 			expect(alpha).toBeLessThanOrEqual(0.14);
-			expect(tokens.panelWash).toBe(mixHex(tokens.source, base.panel, 0.05));
-			expect(tokens.paperWash).toBe(mixHex(tokens.source, base.paper, 0.05));
+			expect(tokens.panelWash).toBe(mixHex(tokens.source, base.panel, 0.02));
+			expect(tokens.paperWash).toBe(mixHex(tokens.source, base.paper, 0.02));
 
 			// Body copy stays readable over the subtle panel and paper washes.
 			expect(contrastRatio(base.ink, tokens.panelWash)).toBeGreaterThanOrEqual(4.5);
@@ -113,8 +113,8 @@ describe('tint intensity setting', () => {
 		const strong = deriveAccent('#DC143C', 'light', 1.6);
 		expect(alphaOf(subtle.accentSoft)).toBeCloseTo(alphaOf(standard.accentSoft) * 0.5, 3);
 		expect(alphaOf(strong.accentSoft)).toBeCloseTo(alphaOf(standard.accentSoft) * 1.6, 3);
-		expect(subtle.panelWash).toBe(mixHex(subtle.source, BASE_THEMES.light.panel, 0.025));
-		expect(strong.panelWash).toBe(mixHex(strong.source, BASE_THEMES.light.panel, 0.08));
+		expect(subtle.panelWash).toBe(mixHex(subtle.source, BASE_THEMES.light.panel, 0.01));
+		expect(strong.panelWash).toBe(mixHex(strong.source, BASE_THEMES.light.panel, 0.03));
 		expect(contrastRatio(standard.accent, BASE_THEMES.light.paper)).toBe(
 			contrastRatio(strong.accent, BASE_THEMES.light.paper)
 		);

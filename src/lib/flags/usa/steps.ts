@@ -1,5 +1,5 @@
 import { vec } from '../../geometry/primitives';
-import { defineSteps, fillPath, point, segment } from '../step-builder';
+import { defineSteps, fillPath, point, segment, outlineEdge } from '../step-builder';
 import { usaConstruction as uc } from './construction';
 
 const corners = {
@@ -27,6 +27,7 @@ export const usaSteps = defineSteps('', [
 			segment('edge-top', corners.C, corners.D, { timing: { start: 0.25, end: 0.35 } }),
 			point('pt-D', corners.D, 'D', 'nw', { timing: { start: 0.32, end: 0.42 } }),
 			segment('edge-left', corners.D, corners.A, { timing: { start: 0.38, end: 0.48 } }),
+			outlineEdge('outline-edge', uc.field, { timing: { start: 0.48, end: 0.6 } }),
 			...uc.stripes.map((path, i) => {
 				const stripeY = 1 - (i + 1) * uc.stripeHeight;
 				return segment(`stripe-edge-${i}`, vec(0, stripeY), vec(uc.length, stripeY), {
@@ -38,7 +39,7 @@ export const usaSteps = defineSteps('', [
 					layer: i + 1,
 					timing: { start: 0.42 + i * 0.03, end: 0.5 + (i + 1) * 0.03 }
 				})
-			),
+			)
 		],
 		durationMs: 2000
 	},

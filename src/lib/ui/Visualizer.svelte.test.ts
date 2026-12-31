@@ -8,7 +8,7 @@ describe('completion', () => {
 	it('opens no dialog when the last step is reached', async () => {
 		await page.viewport(1280, 800);
 		const original = window.matchMedia.bind(window);
-		window.matchMedia = ((query: string) => {
+		window.matchMedia = (query: string) => {
 			const result = original(query);
 			if (!query.includes('prefers-reduced-motion')) return result;
 			return {
@@ -21,7 +21,7 @@ describe('completion', () => {
 				removeListener: () => {},
 				dispatchEvent: () => false
 			} as MediaQueryList;
-		}) as typeof window.matchMedia;
+		};
 
 		try {
 			const screen = await render(Visualizer, { props: { flag: nepalFlag } });

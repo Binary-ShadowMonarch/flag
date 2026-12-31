@@ -25,11 +25,11 @@ describe('Switzerland construction golden values', () => {
 
 	it('keeps the final shapes inside the bounds and finite', () => {
 		const finalDisplay = frame(switzerlandFlag, switzerlandFlag.steps.length - 1, 1);
-		expect(finalDisplay.length).toBe(3);
+		const fills = finalDisplay.filter((item) => item.shape.kind === 'fill');
+		expect(fills.length).toBe(3);
 		expect(finalDisplay.every((item) => item.role === 'final')).toBe(true);
 		const points: Vec2[] = [];
-		for (const item of finalDisplay) {
-			expect(item.shape.kind).toBe('fill');
+		for (const item of fills) {
 			if (item.shape.kind !== 'fill') continue;
 			expect(Object.hasOwn(switzerlandFlag.palette, item.shape.color)).toBe(true);
 			points.push(...samplePath(item.shape.path));

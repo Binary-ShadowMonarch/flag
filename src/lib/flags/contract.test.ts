@@ -20,6 +20,8 @@ const shapePoints = (shape: Shape): Vec2[] => {
 			return sampleCircle(shape.c, shape.r, 64);
 		case 'point':
 			return [shape.at];
+		case 'edge':
+			return samplePath(shape.path);
 		case 'fill': {
 			const points = samplePath(shape.path);
 			for (const hole of shape.holes ?? []) points.push(...samplePath(hole));

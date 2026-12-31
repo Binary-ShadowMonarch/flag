@@ -1,5 +1,5 @@
 import { vec } from '../../geometry/primitives';
-import { arc, circle, defineSteps, fillPath, point, segment } from '../step-builder';
+import { arc, circle, defineSteps, fillPath, point, segment, outlineEdge } from '../step-builder';
 import { pakistanConstruction as pc } from './construction';
 
 const corners = {
@@ -43,9 +43,10 @@ export const pakistanSteps = defineSteps(sourceNote, [
 			segment('edge-top', corners.C, corners.D, { timing: { start: 0.5, end: 0.75 } }),
 			point('pt-D', corners.D, 'D', 'nw', { timing: { start: 0.7, end: 0.85 } }),
 			segment('edge-left', corners.D, corners.A, { timing: { start: 0.75, end: 1 } }),
+			outlineEdge('outline-edge', pc.whiteField, { timing: { start: 1, end: 1 } }),
 			segment('white-seam', greenCorners.bottomLeft, greenCorners.topLeft, {
 				timing: { start: 0.55, end: 0.95 }
-			}),
+			})
 		],
 		durationMs: 1700
 	},
@@ -95,7 +96,7 @@ export const pakistanSteps = defineSteps(sourceNote, [
 			arc('outer-arc', pc.outer.c, pc.outer.r, pc.outer.arc.from, pc.outer.arc.to, {
 				role: 'outline',
 				timing: { start: 0.25, end: 0.9 }
-			}),
+			})
 		],
 		durationMs: 1700
 	},
@@ -149,7 +150,7 @@ export const pakistanSteps = defineSteps(sourceNote, [
 			circle('star-circle', pc.starCircle.c, pc.starCircle.r, {
 				role: 'outline',
 				timing: { start: 0.2, end: 0.8 }
-			}),
+			})
 		],
 		highlights: ['outer-arc', 'pt-A-green'],
 		durationMs: 1700

@@ -42,7 +42,9 @@ describe('construction content stays in step order', () => {
 
 				const paths = svg.match(/<path\b[^>]*>/g) ?? [];
 				const fillPaths = paths.filter((tag) => attr(tag, 'fill') !== 'none');
-				const strokePaths = paths.filter((tag) => attr(tag, 'fill') === 'none');
+				const strokePaths = paths.filter(
+					(tag) => attr(tag, 'fill') === 'none' && attr(tag, 'data-casing') !== 'true'
+				);
 
 				const expectedFills = expected
 					.filter((item) => item.shape.kind === 'fill')
@@ -59,7 +61,8 @@ describe('construction content stays in step order', () => {
 					(item) =>
 						item.shape.kind === 'segment' ||
 						item.shape.kind === 'arc' ||
-						item.shape.kind === 'circle'
+						item.shape.kind === 'circle' ||
+						item.shape.kind === 'edge'
 				);
 				expect(strokePaths.length, `${entry.id} step ${step + 1} strokes`).toBe(
 					expectedStrokes.length

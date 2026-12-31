@@ -1,5 +1,5 @@
 import { vec } from '../../geometry/primitives';
-import { circle, defineSteps, fillPath, point, segment } from '../step-builder';
+import { circle, defineSteps, fillPath, point, segment, outlineEdge } from '../step-builder';
 import { bangladeshConstruction as bc } from './construction';
 
 const corners = {
@@ -27,6 +27,7 @@ export const bangladeshSteps = defineSteps('', [
 			segment('field-top', corners.C, corners.D, { timing: { start: 0.5, end: 0.75 } }),
 			point('pt-D', corners.D, 'D', 'nw', { timing: { start: 0.7, end: 0.85 } }),
 			segment('field-left', corners.D, corners.A, { timing: { start: 0.75, end: 1 } }),
+			outlineEdge('outline-edge', bc.field, { timing: { start: 1, end: 1 } }),
 			fillPath('field', bc.field, 'green', { layer: 1, timing: { start: 0.2, end: 0.6 } })
 		],
 		durationMs: 1700

@@ -116,6 +116,7 @@
 			Math.max(1, dims.current.width),
 			Math.max(1, dims.current.height)
 		);
+		casingMaterial.opacity = item.opacity;
 		void item.progress;
 		const under = new Line2(main.geometry, casingMaterial);
 		under.frustumCulled = false;

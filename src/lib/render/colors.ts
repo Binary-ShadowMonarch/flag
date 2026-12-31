@@ -56,13 +56,15 @@ export const fillColor = (token: string, colors: RenderColors, tinted: boolean):
 };
 
 export const strokeColor = (item: DisplayItem, colors: RenderColors): string => {
-	if (item.emphasis === 'current' || item.emphasis === 'highlight') return colors.accent;
+	if (item.shape.kind === 'edge') return colors.dim;
+	if (item.emphasis === 'current' || item.emphasis === 'highlight') return colors.ink;
 	if (item.emphasis === 'dim') return colors.dim;
 	if (item.emphasis === 'normal' && item.role === 'outline') return colors.dim;
 	return colors.ink;
 };
 
 export const strokeWidth = (item: DisplayItem): number => {
+	if (item.shape.kind === 'edge') return 1.2;
 	if (item.emphasis === 'current') return 3.4;
 	if (item.emphasis === 'highlight') return 3;
 	if (item.emphasis === 'dim') return 1.35;

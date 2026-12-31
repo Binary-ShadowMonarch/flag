@@ -1,5 +1,5 @@
 import { vec } from '../../geometry/primitives';
-import { defineSteps, fillPath, point, segment } from '../step-builder';
+import { defineSteps, fillPath, point, segment, outlineEdge } from '../step-builder';
 import {
 	switzerlandConstruction as sc,
 	SWITZERLAND_CROSS_V_X,
@@ -31,6 +31,7 @@ export const switzerlandSteps = defineSteps('', [
 			segment('edge-top', corners.C, corners.D, { timing: { start: 0.5, end: 0.7 } }),
 			point('pt-D', corners.D, 'D', 'nw', { timing: { start: 0.65, end: 0.8 } }),
 			segment('edge-left', corners.D, corners.A, { timing: { start: 0.75, end: 0.95 } }),
+			outlineEdge('outline-edge', sc.field, { timing: { start: 0.95, end: 1 } }),
 			fillPath('fill-field', sc.field, 'red', { layer: 1, timing: { start: 0.2, end: 0.6 } })
 		],
 		durationMs: 1700

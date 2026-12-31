@@ -47,7 +47,8 @@ export const frame = (flag: Flag, rawStepIndex: number, rawProgress: number): Di
 	const highlightIds = new Set(currentStep.highlights);
 	const isFinalStep = stepIndex === lastIndex;
 	const finalizeIndex = flag.steps.findIndex((s) => s.id === flag.finalizeStepId);
-	const tintLight = finalizeIndex >= 0 && stepIndex < finalizeIndex;
+	const tintLight =
+		flag.tintWhiteOnPaper === true && finalizeIndex >= 0 && stepIndex < finalizeIndex;
 
 	const collected = collectPrimitives(flag, stepIndex);
 	const display: DisplayItem[] = [];

@@ -5,7 +5,8 @@ import {
 	fillPath,
 	fillRing,
 	point,
-	segment
+	segment,
+	outlineEdge
 } from '../step-builder';
 import { indiaConstruction as ic } from './construction';
 
@@ -34,6 +35,7 @@ export const indiaSteps = defineSteps('', [
 			segment('edge-top', corners.C, corners.D, { timing: { start: 0.5, end: 0.7 } }),
 			point('pt-D', corners.D, 'D', 'nw', { timing: { start: 0.65, end: 0.8 } }),
 			segment('edge-left', corners.D, corners.A, { timing: { start: 0.75, end: 0.95 } }),
+			outlineEdge('outline-edge', ic.field, { timing: { start: 0.95, end: 1 } }),
 			segment('band-green', vec(0, ic.band), vec(ic.length, ic.band), {
 				timing: { start: 0.3, end: 0.5 }
 			}),
